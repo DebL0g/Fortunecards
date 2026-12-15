@@ -1,0 +1,177 @@
+import { useEffect, useState } from 'react';
+import { AnimatePresence, motion } from 'framer-motion';
+import { AmbientBackdrop } from './components/AmbientBackdrop';
+import { GalleryView } from './components/GalleryView';
+import { JournalView } from './components/JournalView';
+import { Navbar } from './components/Navbar';
+import { SingleDrawView } from './components/SingleDrawView';
+import { SpreadView } from './components/SpreadView';
+import { CARDS } from './data/oracleData';
+import { useLocalStorage } from './hooks/useLocalStorage';
+import type { ActiveTab, ReadingEntry, ThemeMode } from './types/oracle';
+import { playSoftPop } from './utils/sound';
+
+export function App() {
+  const [activeTab, setActiveTab] = useState<ActiveTab>('draw');
+  const [theme, setTheme] = useLocalStorage<ThemeMode>('oracle-theme', 'sunlit');
+  const [soundEnabled, setSoundEnabled] = useLocalStorage<boolean>('oracle-sound', true);
+  const [discoveredIds, setDiscoveredIds] = useLocalStorage<string[]>('oracle-discovered', []);
+  const [journal, setJournal] = useLocalStorage<ReadingEntry[]>('oracle-journal', []);
+  const [toast, setToast] = useState<string | null>(null);
+
+  useEffect(() => {
+    const root = document.documentElement;
+    if (theme === 'moonlit') {
+      root.classList.add('theme-moonlit');
+    } else {
+      root.classList.remove('theme-moonlit');
+    }
+  }, [theme]);
+
+  const showToast = (msg: string) => {
+    setToast(msg);
+  };
+
+  useEffect(() => {
+    if (!toast) return;
+    const t = setTimeout(() => setToast(null), 2600);
+    return () => clearTimeout(t);
+  }, [toast]);
+
+  const handleDiscoverCard = (cardId: string) => {
+    setDiscoveredIds((prev) => (prev.includes(cardId) ? prev : [...prev, cardId]));
+  };
+
+  const handleSaveEntry = (entry: ReadingEntry) => {
+    setJournal((prev) => [entry, ...prev]);
+  };
+
+  const handleDeleteEntry = (id: string) => {
+    setJournal((prev) => prev.filter((e) => e.id !== id));
+  };
+
+  const handleClearJournal = () => {
+    setJournal([]);
+  };
+
+  return (
+    <div className="relative flex min-h-screen flex-col">
+      <AmbientBackdrop theme={theme} />
+
+      <Navbar
+        activeTab={activeTab}
+        onTabChange={(tab) => {
+          playSoftPop(soundEnabled);
+          setActiveTab(tab);
+        }}
+        theme={theme}
+        onToggleTheme={() => {
+          playSoftPop(soundEnabled);
+          setTheme((prev) => (prev === 'sunlit' ? 'moonlit' : 'sunlit'));
+        }}
+        soundEnabled={soundEnabled}
+        onToggleSound={() => setSoundEnabled((prev) => !prev)}
+        discoveredCount={discoveredIds.length}
+        totalCards={CARDS.length}
+        journalCount={journal.length}
+      />
+
+      <main className="relative z-10 flex flex-1 flex-col">
+        <AnimatePresence mode="wait">
+          {activeTab === 'draw' && (
+            <motion.div
+              key="draw"
+              initial={{ opacity: 0, y: 10 }}
+              animate={{ opacity: 1, y: 0 }}
+              exit={{ opacity: 0, y: -10 }}
+              transition={{ duration: 0.3 }}
+              className="flex flex-1 flex-col"
+            >
+              <SingleDrawView
+                theme={theme}
+                soundEnabled={soundEnabled}
+                onDiscoverCard={handleDiscoverCard}
+                onSaveEntry={handleSaveEntry}
+                onToast={showToast}
+              />
+            </motion.div>
+          )}
+
+          {activeTab === 'spread' && (
+            <motion.div
+              key="spread"
+              initial={{ opacity: 0, y: 10 }}
+              animate={{ opacity: 1, y: 0 }}
+              exit={{ opacity: 0, y: -10 }}
+              transition={{ duration: 0.3 }}
+              className="flex flex-1 flex-col"
+            >
+              <SpreadView
+                theme={theme}
+                soundEnabled={soundEnabled}
+                onDiscoverCard={handleDiscoverCard}
+                onSaveEntry={handleSaveEntry}
+                onToast={showToast}
+              />
+            </motion.div>
+          )}
+
+          {activeTab === 'gallery' && (
+            <motion.div
+              key="gallery"
+              initial={{ opacity: 0, y: 10 }}
+              animate={{ opacity: 1, y: 0 }}
+              exit={{ opacity: 0, y: -10 }}
+              transition={{ duration: 0.3 }}
+              className="flex flex-1 flex-col"
+            >
+              <GalleryView
+                theme={theme}
+                soundEnabled={soundEnabled}
+                discoveredIds={discoveredIds}
+              />
+            </motion.div>
+          )}
+
+          {activeTab === 'journal' && (
+            <motion.div
+              key="journal"
+              initial={{ opacity: 0, y: 10 }}
+              animate={{ opacity: 1, y: 0 }}
+              exit={{ opacity: 0, y: -10 }}
+              transition={{ duration: 0.3 }}
+              className="flex flex-1 flex-col"
+            >
+              <JournalView
+                theme={theme}
+                soundEnabled={soundEnabled}
+                entries={journal}
+                onDeleteEntry={handleDeleteEntry}
+                onClearAll={handleClearJournal}
+                onGoDraw={() => setActiveTab('draw')}
+                onToast={showToast}
+              />
+            </motion.div>
+          )}
+        </AnimatePresence>
+      </main>
+
+      {/* Cute floating toast notification */}
+      <AnimatePresence>
+        {toast && (
+          <motion.div
+            initial={{ opacity: 0, y: 20, scale: 0.92 }}
+            animate={{ opacity: 1, y: 0, scale: 1 }}
+            exit={{ opacity: 0, y: 12, scale: 0.94 }}
+            className="oracle-glass-strong fixed bottom-6 left-1/2 z-50 -translate-x-1/2 rounded-full px-5 py-2.5 text-xs font-semibold shadow-xl"
+            style={{ color: 'var(--text-primary)' }}
+          >
+            {toast}
+          </motion.div>
+        )}
+      </AnimatePresence>
+    </div>
+  );
+}
+
+export default App;
