@@ -1,30 +1,35 @@
-import { useMemo } from 'react';
+import { memo, useMemo } from 'react';
 import type { ThemeMode } from '../types/oracle';
 
 interface AmbientBackdropProps {
   theme: ThemeMode;
 }
 
-export function AmbientBackdrop({ theme }: AmbientBackdropProps) {
+export const AmbientBackdrop = memo(function AmbientBackdrop({ theme }: AmbientBackdropProps) {
   const bubbles = useMemo(
     () =>
-      Array.from({ length: 18 }, (_, i) => ({
+      Array.from({ length: 9 }, (_, i) => ({
         id: i,
-        left: `${(i * 5.7 + 3) % 94}%`,
-        size: 6 + ((i * 7) % 14),
-        dur: `${12 + (i % 9) * 2.1}s`,
-        delay: `${-(i * 1.7)}s`,
+        left: `${(i * 11.2 + 4) % 92}%`,
+        size: 8 + ((i * 5) % 10),
+        dur: `${15 + (i % 5) * 2.5}s`,
+        delay: `${-(i * 2.6)}s`,
         isStar: i % 3 === 0,
       })),
     []
   );
 
   return (
-    <div className="pointer-events-none fixed inset-0 z-0 overflow-hidden" aria-hidden="true">
+    <div
+      className="pointer-events-none fixed inset-0 z-0 overflow-hidden"
+      style={{ contain: 'strict' }}
+      aria-hidden="true"
+    >
       {/* Left watercolor art */}
       <img
         src="./assets/dream-clouds.jpg"
         alt=""
+        decoding="async"
         className="bg-art-left fixed bottom-0 left-0 h-screen w-auto max-w-none select-none object-cover"
       />
 
@@ -32,13 +37,19 @@ export function AmbientBackdrop({ theme }: AmbientBackdropProps) {
       <img
         src="./assets/goldfish-girl.jpg"
         alt=""
+        decoding="async"
         className="bg-art-right fixed bottom-0 right-0 h-screen w-auto max-w-none select-none object-cover"
       />
+
+      {/* Soft twilight tint for Moonlit mode (replaces expensive CSS filter) */}
+      {theme === 'moonlit' && (
+        <div className="fixed inset-0 bg-indigo-950/40 transition-opacity duration-500" />
+      )}
 
       {/* Unifying watercolor vignette */}
       <div className="watercolor-vignette fixed inset-0" />
 
-      {/* Floating bubbles & sparkles */}
+      {/* Lightweight GPU-composited bubbles & sparkles */}
       <div className="fixed inset-0">
         {bubbles.map((b) => (
           <span
@@ -54,12 +65,8 @@ export function AmbientBackdrop({ theme }: AmbientBackdropProps) {
           >
             {b.isStar ? (
               <span
-                className={
-                  theme === 'moonlit'
-                    ? 'text-amber-200/70 drop-shadow-[0_0_6px_rgba(253,230,138,0.65)]'
-                    : 'text-amber-500/45'
-                }
-                style={{ fontSize: `${Math.max(9, b.size * 0.8)}px` }}
+                className={theme === 'moonlit' ? 'text-amber-200/75' : 'text-amber-500/45'}
+                style={{ fontSize: `${Math.max(10, b.size * 0.85)}px` }}
               >
                 ✦
               </span>
@@ -67,8 +74,8 @@ export function AmbientBackdrop({ theme }: AmbientBackdropProps) {
               <span
                 className={`rounded-full border ${
                   theme === 'moonlit'
-                    ? 'border-purple-200/30 bg-purple-200/10 shadow-[0_0_10px_rgba(216,180,254,0.28)]'
-                    : 'border-amber-600/20 bg-white/45 shadow-[inset_0_1px_2px_rgba(255,255,255,0.85)]'
+                    ? 'border-purple-200/30 bg-purple-200/10'
+                    : 'border-amber-600/20 bg-white/45'
                 }`}
                 style={{ width: b.size, height: b.size }}
               />
@@ -78,4 +85,4 @@ export function AmbientBackdrop({ theme }: AmbientBackdropProps) {
       </div>
     </div>
   );
-}
+});

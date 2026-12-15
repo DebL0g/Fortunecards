@@ -19,8 +19,8 @@
 
 :root {
   --bg-canvas: #f8f1e7;
-  --bg-glass: rgba(255, 250, 244, 0.72);
-  --bg-glass-strong: rgba(255, 252, 248, 0.88);
+  --bg-glass: rgba(255, 251, 246, 0.84);
+  --bg-glass-strong: rgba(255, 252, 248, 0.92);
   --border-glass: rgba(196, 152, 118, 0.32);
   --text-primary: #463125;
   --text-secondary: #7a5c49;
@@ -32,15 +32,15 @@
 
 .theme-moonlit {
   --bg-canvas: #171626;
-  --bg-glass: rgba(31, 29, 51, 0.72);
-  --bg-glass-strong: rgba(36, 34, 60, 0.9);
+  --bg-glass: rgba(31, 29, 51, 0.86);
+  --bg-glass-strong: rgba(36, 34, 60, 0.93);
   --border-glass: rgba(215, 185, 245, 0.22);
   --text-primary: #f7efe6;
   --text-secondary: #d5c8e3;
   --text-muted: #a699be;
-  --vignette-mid: rgba(23, 22, 38, 0.55);
-  --vignette-edge: rgba(19, 18, 32, 0.94);
-  --art-opacity: 0.34;
+  --vignette-mid: rgba(23, 22, 38, 0.58);
+  --vignette-edge: rgba(19, 18, 32, 0.95);
+  --art-opacity: 0.28;
 }
 
 html,
@@ -48,49 +48,26 @@ body {
   background-color: var(--bg-canvas);
   color: var(--text-primary);
   font-family: var(--font-cute);
-  transition: background-color 0.6s ease, color 0.5s ease;
+  transition: background-color 0.4s ease, color 0.35s ease;
   min-height: 100vh;
   overflow-x: hidden;
 }
 
-/* Watercolor masked background artworks */
+/* Single-pass GPU-friendly watercolor masks */
 .bg-art-left {
   opacity: var(--art-opacity);
-  transition: opacity 0.6s ease, filter 0.6s ease;
-  mask-image:
-    linear-gradient(to left, transparent 0%, black 6%),
-    linear-gradient(to top, transparent 0%, black 6%),
-    linear-gradient(to bottom, transparent 0%, black 6%),
-    linear-gradient(to right, black 38%, transparent 82%);
-  mask-composite: intersect;
-  -webkit-mask-image:
-    linear-gradient(to left, transparent 0%, black 6%),
-    linear-gradient(to top, transparent 0%, black 6%),
-    linear-gradient(to bottom, transparent 0%, black 6%),
-    linear-gradient(to right, black 38%, transparent 82%);
-  -webkit-mask-composite: source-in;
+  transition: opacity 0.4s ease;
+  transform: translateZ(0);
+  mask-image: linear-gradient(to right, black 38%, transparent 82%);
+  -webkit-mask-image: linear-gradient(to right, black 38%, transparent 82%);
 }
 
 .bg-art-right {
   opacity: var(--art-opacity);
-  transition: opacity 0.6s ease, filter 0.6s ease;
-  mask-image:
-    linear-gradient(to right, transparent 0%, black 6%),
-    linear-gradient(to top, transparent 0%, black 6%),
-    linear-gradient(to bottom, transparent 0%, black 6%),
-    linear-gradient(to left, black 38%, transparent 82%);
-  mask-composite: intersect;
-  -webkit-mask-image:
-    linear-gradient(to right, transparent 0%, black 6%),
-    linear-gradient(to top, transparent 0%, black 6%),
-    linear-gradient(to bottom, transparent 0%, black 6%),
-    linear-gradient(to left, black 38%, transparent 82%);
-  -webkit-mask-composite: source-in;
-}
-
-.theme-moonlit .bg-art-left,
-.theme-moonlit .bg-art-right {
-  filter: hue-rotate(12deg) saturate(0.85) brightness(0.75);
+  transition: opacity 0.4s ease;
+  transform: translateZ(0);
+  mask-image: linear-gradient(to left, black 38%, transparent 82%);
+  -webkit-mask-image: linear-gradient(to left, black 38%, transparent 82%);
 }
 
 .watercolor-vignette {
@@ -100,40 +77,40 @@ body {
     var(--vignette-mid) 68%,
     var(--vignette-edge) 100%
   );
-  transition: background 0.6s ease;
+  transform: translateZ(0);
 }
 
-/* Soft glass panels */
+/* Lightweight frosted glass (small blur radius avoids frame drops) */
 .oracle-glass {
   background: var(--bg-glass);
   border: 1px solid var(--border-glass);
-  backdrop-filter: blur(18px);
-  -webkit-backdrop-filter: blur(18px);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
   box-shadow:
-    0 12px 40px -12px rgba(74, 52, 39, 0.14),
+    0 10px 30px -10px rgba(74, 52, 39, 0.13),
     inset 0 1px 0 rgba(255, 255, 255, 0.45);
 }
 
 .theme-moonlit .oracle-glass {
   box-shadow:
-    0 16px 46px -12px rgba(5, 4, 16, 0.55),
-    inset 0 1px 0 rgba(255, 240, 255, 0.12);
+    0 12px 34px -10px rgba(5, 4, 16, 0.5),
+    inset 0 1px 0 rgba(255, 240, 255, 0.1);
 }
 
 .oracle-glass-strong {
   background: var(--bg-glass-strong);
   border: 1px solid var(--border-glass);
-  backdrop-filter: blur(22px);
-  -webkit-backdrop-filter: blur(22px);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
   box-shadow:
-    0 18px 50px -14px rgba(74, 52, 39, 0.18),
+    0 14px 38px -12px rgba(74, 52, 39, 0.16),
     inset 0 1px 0 rgba(255, 255, 255, 0.55);
 }
 
 .theme-moonlit .oracle-glass-strong {
   box-shadow:
-    0 20px 56px -14px rgba(5, 4, 16, 0.65),
-    inset 0 1px 0 rgba(255, 240, 255, 0.15);
+    0 16px 42px -12px rgba(5, 4, 16, 0.6),
+    inset 0 1px 0 rgba(255, 240, 255, 0.12);
 }
 
 /* 3D card helpers */
@@ -154,64 +131,74 @@ body {
   transform: rotateY(180deg);
 }
 
-/* Cute card foil shimmer */
+/* Pure GPU transform shimmer (zero repaints) */
 .card-shimmer {
+  position: absolute;
+  inset: -40%;
   background: linear-gradient(
     115deg,
-    transparent 20%,
-    rgba(255, 243, 214, 0.34) 44%,
-    rgba(255, 214, 232, 0.28) 52%,
-    transparent 74%
+    transparent 36%,
+    rgba(255, 243, 214, 0.26) 48%,
+    rgba(255, 214, 232, 0.22) 53%,
+    transparent 64%
   );
-  background-size: 240% 240%;
-  animation: shimmerSweep 6s ease-in-out infinite;
+  transform: translate3d(-45%, 0, 0);
+  animation: shimmerGlide 7s ease-in-out infinite;
+  will-change: transform;
 }
 
-@keyframes shimmerSweep {
+@keyframes shimmerGlide {
   0%, 100% {
-    background-position: 0% 50%;
+    transform: translate3d(-45%, 0, 0);
   }
   50% {
-    background-position: 100% 50%;
+    transform: translate3d(45%, 0, 0);
   }
 }
 
-/* Floating ambient bubbles */
+/* Pure GPU floating ambient bubbles */
 @keyframes floatBubble {
   0% {
-    transform: translateY(0) translateX(0) scale(0.85);
+    transform: translate3d(0, 0, 0) scale(0.88);
     opacity: 0;
   }
   15% {
-    opacity: 0.65;
-  }
-  50% {
-    transform: translateY(-48vh) translateX(14px) scale(1.05);
+    opacity: 0.55;
   }
   85% {
-    opacity: 0.45;
+    opacity: 0.4;
   }
   100% {
-    transform: translateY(-102vh) translateX(-10px) scale(0.92);
+    transform: translate3d(12px, -104vh, 0) scale(1);
     opacity: 0;
   }
 }
 
 .animate-bubble {
-  animation: floatBubble var(--dur, 14s) ease-in-out var(--delay, 0s) infinite;
+  animation: floatBubble var(--dur, 16s) linear var(--delay, 0s) infinite;
+  will-change: transform, opacity;
 }
 
 @keyframes gentleBob {
   0%, 100% {
-    transform: translateY(0px);
+    transform: translate3d(0, 0, 0);
   }
   50% {
-    transform: translateY(-6px);
+    transform: translate3d(0, -5px, 0);
   }
 }
 
 .animate-bob {
-  animation: gentleBob 4.2s ease-in-out infinite;
+  animation: gentleBob 4.5s ease-in-out infinite;
+  will-change: transform;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .animate-bubble,
+  .animate-bob,
+  .card-shimmer {
+    animation: none !important;
+  }
 }
 
 /* Custom cute scrollbar */

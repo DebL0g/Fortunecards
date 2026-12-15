@@ -110,10 +110,14 @@ export function GalleryView({ theme, soundEnabled, discoveredIds }: GalleryViewP
                   setSelectedCard(card);
                 }
               }}
-              className={`group relative flex flex-col items-center justify-between rounded-[22px] border p-4 text-center transition ${
+              className={`group relative flex flex-col items-center justify-between rounded-[22px] border p-4 text-center shadow-sm transition-transform duration-200 ${
                 isUnlocked
-                  ? 'oracle-glass-strong cursor-pointer hover:shadow-xl'
-                  : 'oracle-glass cursor-default opacity-65'
+                  ? theme === 'moonlit'
+                    ? 'cursor-pointer border-purple-300/20 bg-[#252140]/92 hover:-translate-y-1 hover:shadow-lg'
+                    : 'cursor-pointer border-amber-900/15 bg-[#fffbf5]/92 hover:-translate-y-1 hover:shadow-lg'
+                  : theme === 'moonlit'
+                    ? 'cursor-default border-purple-300/15 bg-[#1e1b33]/75 opacity-65'
+                    : 'cursor-default border-amber-900/10 bg-[#fffaf3]/75 opacity-65'
               }`}
             >
               <span
