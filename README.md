@@ -98,7 +98,7 @@ npm run preview
 
 ## Artwork & Image Credits
 
-> **Disclaimer:** None of the illustrations or images used in this project (`dream-clouds.jpg`, `goldfish-girl.jpg`, `favicon.jpg`, etc.) are my own original artwork. They were sourced from **Pinterest** and **X (formerly Twitter)**, and **all rights belong solely to their respective original artists**.
+> **Disclaimer:** I do not own any of the illustrations used in this project (`dream-clouds.jpg`, `goldfish-girl.jpg`, `favicon.jpg`). All artwork was created by human artists and found on **Pinterest** and **X (formerly Twitter)**—no AI-generated art is used in this project.
 >
-> This repository is a **non-commercial, personal project** created for fun and learning. If you are the creator of any artwork featured here (or know the original artist) and would like proper attribution added—or would like the artwork removed—please open an issue or contact me and I will credit or remove it promptly.
+> All rights belong strictly to their respective original artists. This repository is a **non-commercial, personal project** created for fun and learning. If you are the artist (or know who drew any of these pieces) and would like proper credit linked—or would like the artwork removed—please open an issue or reach out and I will update or remove it right away.
 
