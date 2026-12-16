@@ -174,8 +174,10 @@ export function SpreadView({
                     } ${isPicked ? 'ring-2 ring-amber-300' : ''}`}
                     style={{ zIndex: isPicked ? 25 : i + 1 }}
                   >
-                    <span className="text-[10px] opacity-70">✧ ✦ ✧</span>
-                    <span className="text-2xl opacity-90">{isPicked ? '🫧' : '☽'}</span>
+                    <span className="text-[10px] opacity-70">{asciiMode ? '+ * +' : '✧ ✦ ✧'}</span>
+                    <span className="font-mono text-2xl opacity-90">
+                      {asciiMode ? (isPicked ? '(*)' : '(c)') : isPicked ? '🫧' : '☽'}
+                    </span>
                     <span
                       className="rounded-full bg-black/20 px-2 py-0.5 text-[9px] tracking-[0.2em] uppercase"
                       style={{ fontFamily: 'var(--font-serif-caps)' }}
@@ -192,7 +194,7 @@ export function SpreadView({
               className="flex cursor-pointer items-center gap-2 rounded-full bg-gradient-to-r from-[#a66746] to-[#cc8563] px-6 py-2.5 text-xs font-bold tracking-[0.18em] text-amber-50 uppercase shadow-lg transition-all hover:-translate-y-0.5 active:scale-95"
               style={{ fontFamily: 'var(--font-serif-caps)' }}
             >
-              <Sparkles className="h-3.5 w-3.5" />
+              {asciiMode ? <span className="font-mono">[*]</span> : <Sparkles className="h-3.5 w-3.5" />}
               <span>Quick Draw 3 Cards</span>
             </button>
           </motion.div>
@@ -263,7 +265,7 @@ export function SpreadView({
                           onClick={() => saveSpreadCard(slot)}
                           className="mt-1 inline-flex cursor-pointer items-center gap-1 rounded-full border border-amber-500/25 px-3 py-1 text-[11px] font-semibold opacity-80 transition hover:opacity-100"
                         >
-                          <Bookmark className="h-3 w-3" />
+                          {asciiMode ? <span className="font-mono">[^]</span> : <Bookmark className="h-3 w-3" />}
                           <span>Save</span>
                         </button>
                       </motion.div>
@@ -281,7 +283,7 @@ export function SpreadView({
                   className="flex cursor-pointer items-center gap-1.5 rounded-full bg-gradient-to-r from-[#a66746] to-[#cc8563] px-5 py-2 text-xs font-bold tracking-[0.16em] text-amber-50 uppercase shadow-md transition hover:-translate-y-0.5"
                   style={{ fontFamily: 'var(--font-serif-caps)' }}
                 >
-                  <Eye className="h-3.5 w-3.5" />
+                  {asciiMode ? <span className="font-mono">[o]</span> : <Eye className="h-3.5 w-3.5" />}
                   <span>Reveal All</span>
                 </button>
               )}
@@ -294,7 +296,7 @@ export function SpreadView({
                     : 'border-amber-900/20 bg-white/80 text-[#5c3e2c]'
                 }`}
               >
-                <RefreshCw className="h-3.5 w-3.5" />
+                {asciiMode ? <span className="font-mono">[&lt;]</span> : <RefreshCw className="h-3.5 w-3.5" />}
                 <span>New Spread</span>
               </button>
             </div>

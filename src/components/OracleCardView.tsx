@@ -1,8 +1,8 @@
 import { memo, useCallback } from 'react';
 import { motion, useMotionValue, useSpring } from 'framer-motion';
-import { ASCII_CARD_ART, ASCII_CARD_BACK } from '../data/asciiArt';
 import { MOOD_META } from '../data/oracleData';
 import type { OracleCard, ThemeMode } from '../types/oracle';
+import { AsciiCardGraphic } from './AsciiCardGraphic';
 
 interface OracleCardViewProps {
   card: OracleCard | null;
@@ -99,23 +99,23 @@ export const OracleCardView = memo(function OracleCardView({
             {/* Inner ornate frame */}
             <div className="relative flex h-full w-full flex-col items-center justify-between rounded-[15px] border border-amber-100/35 px-3 py-4">
               <div className="flex items-center gap-2 text-[10px] tracking-[0.3em] text-amber-100/75">
-                <span>✧</span>
-                <span>·</span>
-                <span>✦</span>
-                <span>·</span>
-                <span>✧</span>
+                {asciiMode ? (
+                  <span className="font-mono">+ - * - +</span>
+                ) : (
+                  <>
+                    <span>✧</span>
+                    <span>·</span>
+                    <span>✦</span>
+                    <span>·</span>
+                    <span>✧</span>
+                  </>
+                )}
               </div>
 
-              {/* Cute central celestial water crest SVG or hand-coded ASCII art */}
+              {/* Cute central celestial water crest SVG or high-res ASCII art */}
               <div className="relative flex flex-col items-center justify-center">
                 {asciiMode ? (
-                  <pre
-                    className={`select-none font-mono leading-[1.12] ${
-                      size === 'md' ? 'text-[10px]' : 'text-[7.5px]'
-                    } ${theme === 'moonlit' ? 'text-[#6ef2e8]' : 'text-amber-100'}`}
-                  >
-                    {ASCII_CARD_BACK}
-                  </pre>
+                  <AsciiCardGraphic variant="back" theme={theme} size={size} />
                 ) : (
                   <svg
                     viewBox="0 0 120 120"
@@ -176,29 +176,33 @@ export const OracleCardView = memo(function OracleCardView({
               }`}
             >
               <div className="flex w-full items-center justify-between px-1 text-[10px] opacity-70">
-                <span>✧</span>
+                <span>{asciiMode ? '+' : '✧'}</span>
                 <span
                   className="font-semibold tracking-[0.25em]"
-                  style={{ fontFamily: 'var(--font-serif-caps)' }}
+                  style={{ fontFamily: asciiMode ? 'var(--font-cute)' : 'var(--font-serif-caps)' }}
                 >
                   {card?.numeral ?? 'I'}
                 </span>
-                <span>✧</span>
+                <span>{asciiMode ? '+' : '✧'}</span>
               </div>
 
               <div className="my-1 flex flex-col items-center gap-2">
-                {asciiMode && card && ASCII_CARD_ART[card.id] ? (
-                  <pre
-                    className={`rounded-xl border border-dashed px-2.5 py-1.5 text-left font-mono leading-[1.15] ${
-                      size === 'md' ? 'text-[10.5px]' : 'text-[8px]'
-                    } ${
+                {asciiMode && card ? (
+                  <div
+                    className={`rounded-xl border border-dashed px-2 py-1.5 ${
                       theme === 'moonlit'
-                        ? 'border-[#39c5bb]/40 bg-indigo-950/60 text-[#6ef2e8]'
-                        : 'border-amber-800/25 bg-amber-50/90 text-[#4a3427]'
+                        ? 'border-[#39c5bb]/40 bg-indigo-950/60'
+                        : 'border-[#223699]/25 bg-white/80'
                     }`}
                   >
-                    {ASCII_CARD_ART[card.id]}
-                  </pre>
+                    <AsciiCardGraphic
+                      variant="front"
+                      cardId={card.id}
+                      symbol={card.symbol}
+                      theme={theme}
+                      size={size}
+                    />
+                  </div>
                 ) : (
                   <div
                     className={`animate-bob flex items-center justify-center rounded-full border shadow-inner ${
@@ -226,7 +230,7 @@ export const OracleCardView = memo(function OracleCardView({
 
                 <div className="flex items-center gap-2 opacity-50">
                   <span className="h-[1px] w-6 bg-current" />
-                  <span className="text-[9px]">✦</span>
+                  <span className="text-[9px]">{asciiMode ? '*' : '✦'}</span>
                   <span className="h-[1px] w-6 bg-current" />
                 </div>
 

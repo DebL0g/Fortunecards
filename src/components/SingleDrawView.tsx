@@ -143,12 +143,12 @@ export function SingleDrawView({
     }
   };
 
-  const filterChips: { id: Mood | 'all'; label: string; icon: string }[] = [
-    { id: 'all', label: 'All Currents', icon: '🌊' },
-    { id: 'good', label: 'Auspicious', icon: '✨' },
-    { id: 'neutral', label: 'Contemplative', icon: '🌙' },
-    { id: 'bad', label: 'Growth', icon: '🌸' },
-    { id: 'funny', label: 'Whimsical', icon: '🫧' },
+  const filterChips: { id: Mood | 'all'; label: string; icon: string; asciiIcon: string }[] = [
+    { id: 'all', label: 'All Currents', icon: '🌊', asciiIcon: '[~]' },
+    { id: 'good', label: 'Auspicious', icon: '✨', asciiIcon: '[*]' },
+    { id: 'neutral', label: 'Contemplative', icon: '🌙', asciiIcon: '(c)' },
+    { id: 'bad', label: 'Growth', icon: '🌸', asciiIcon: '(@)' },
+    { id: 'funny', label: 'Whimsical', icon: '🫧', asciiIcon: '(:3)' },
   ];
 
   return (
@@ -162,7 +162,7 @@ export function SingleDrawView({
       >
         <div className="mb-1.5 flex items-center justify-center gap-3 opacity-70">
           <span className="h-[1px] w-12 bg-gradient-to-r from-transparent via-amber-500/70 to-transparent" />
-          <span className="text-xs text-amber-500">✦</span>
+          <span className="text-xs text-amber-500">{asciiMode ? '*' : '✦'}</span>
           <span className="h-[1px] w-12 bg-gradient-to-r from-transparent via-amber-500/70 to-transparent" />
         </div>
         <h1
@@ -190,7 +190,7 @@ export function SingleDrawView({
         className="mb-7 flex w-full max-w-2xl flex-col items-center gap-3"
       >
         <div className="oracle-glass flex w-full items-center gap-2 rounded-full px-4 py-2 transition-all focus-within:ring-2 focus-within:ring-amber-300/60">
-          <span className="text-sm opacity-75">🫧</span>
+          <span className="font-mono text-sm opacity-75">{asciiMode ? '>_ ' : '🫧'}</span>
           <input
             type="text"
             value={intention}
@@ -231,7 +231,7 @@ export function SingleDrawView({
                       : 'border-amber-900/10 bg-white/50 text-[#7a5c49] hover:bg-white/80'
                 }`}
               >
-                <span>{chip.icon}</span>
+                <span>{asciiMode ? chip.asciiIcon : chip.icon}</span>
                 <span>{chip.label}</span>
               </button>
             );
@@ -259,21 +259,21 @@ export function SingleDrawView({
                     transition={{ duration: 3, repeat: Infinity }}
                     className="text-xl"
                   >
-                    ✦
+                    {asciiMode ? '*' : '✦'}
                   </motion.span>
                   <motion.span
                     animate={{ opacity: [0.4, 1, 0.4], scale: [0.9, 1.15, 0.9] }}
                     transition={{ duration: 3, delay: 0.8, repeat: Infinity }}
                     className="text-sm"
                   >
-                    ✧
+                    {asciiMode ? '+' : '✧'}
                   </motion.span>
                   <motion.span
                     animate={{ opacity: [0.4, 1, 0.4], scale: [0.9, 1.15, 0.9] }}
                     transition={{ duration: 3, delay: 1.6, repeat: Infinity }}
                     className="text-xs"
                   >
-                    🫧
+                    {asciiMode ? 'o' : '🫧'}
                   </motion.span>
                 </div>
 
@@ -334,7 +334,7 @@ export function SingleDrawView({
 
                   {isDaily && (
                     <span className="inline-flex items-center gap-1 rounded-full border border-amber-400/40 bg-amber-200/30 px-2.5 py-0.5 text-[10px] font-bold text-amber-700 dark:text-amber-200">
-                      <CalendarHeart className="h-3 w-3" />
+                      {asciiMode ? '[#]' : <CalendarHeart className="h-3 w-3" />}
                       Daily · {dailyDateLabel}
                     </span>
                   )}
@@ -377,7 +377,7 @@ export function SingleDrawView({
                   }`}
                 >
                   <span className="mb-0.5 block text-[10px] font-bold tracking-[0.2em] uppercase opacity-75">
-                    🫧 Water&apos;s Gentle Advice · {currentCard.word}
+                    {asciiMode ? '>_ ' : '🫧 '}Water&apos;s Gentle Advice · {currentCard.word}
                   </span>
                   {currentCard.whisper}
                 </div>
@@ -397,12 +397,12 @@ export function SingleDrawView({
                   >
                     {savedCurrent ? (
                       <>
-                        <BookmarkCheck className="h-3.5 w-3.5" />
+                        {asciiMode ? <span className="font-mono">[v]</span> : <BookmarkCheck className="h-3.5 w-3.5" />}
                         <span>Saved</span>
                       </>
                     ) : (
                       <>
-                        <Bookmark className="h-3.5 w-3.5" />
+                        {asciiMode ? <span className="font-mono">[^]</span> : <Bookmark className="h-3.5 w-3.5" />}
                         <span>Save</span>
                       </>
                     )}
@@ -416,7 +416,13 @@ export function SingleDrawView({
                         : 'border-amber-800/20 bg-white/75 text-[#5c3e2c] hover:bg-white'
                     }`}
                   >
-                    {copied ? <Check className="h-3.5 w-3.5 text-emerald-500" /> : <Copy className="h-3.5 w-3.5" />}
+                    {asciiMode ? (
+                      <span className="font-mono">{copied ? '[v]' : '[=]'}</span>
+                    ) : copied ? (
+                      <Check className="h-3.5 w-3.5 text-emerald-500" />
+                    ) : (
+                      <Copy className="h-3.5 w-3.5" />
+                    )}
                     <span>{copied ? 'Copied' : 'Share'}</span>
                   </button>
 
@@ -424,7 +430,7 @@ export function SingleDrawView({
                     onClick={handleReset}
                     className="flex cursor-pointer items-center gap-1.5 rounded-full bg-gradient-to-r from-[#b57452] to-[#cc8460] px-4 py-2 text-xs font-semibold text-amber-50 shadow-md shadow-amber-900/15 transition-all hover:-translate-y-0.5 hover:brightness-105 active:scale-95"
                   >
-                    <RefreshCw className="h-3.5 w-3.5" />
+                    {asciiMode ? <span className="font-mono">[&lt;]</span> : <RefreshCw className="h-3.5 w-3.5" />}
                     <span>Draw Again</span>
                   </button>
                 </div>
@@ -464,7 +470,7 @@ export function SingleDrawView({
               }`}
             />
 
-            <SparkleBurst triggerKey={sparkleKey} />
+            <SparkleBurst triggerKey={sparkleKey} asciiMode={asciiMode} />
 
             <OracleCardView
               card={currentCard}
@@ -486,7 +492,11 @@ export function SingleDrawView({
               className="group flex cursor-pointer items-center gap-2 rounded-full bg-gradient-to-r from-[#a66746] via-[#bf7956] to-[#d28b69] px-6 py-2.5 text-xs font-bold tracking-[0.18em] text-amber-50 uppercase shadow-lg shadow-amber-900/20 transition-all hover:-translate-y-0.5 hover:shadow-xl active:scale-95 disabled:opacity-50"
               style={{ fontFamily: 'var(--font-serif-caps)' }}
             >
-              <Sparkles className="h-3.5 w-3.5 transition-transform group-hover:rotate-12" />
+              {asciiMode ? (
+                <span className="font-mono">[*]</span>
+              ) : (
+                <Sparkles className="h-3.5 w-3.5 transition-transform group-hover:rotate-12" />
+              )}
               <span>{flipped ? 'Reset Deck' : 'Draw Fortune'}</span>
             </button>
 
@@ -500,7 +510,11 @@ export function SingleDrawView({
                   : 'border-amber-900/20 bg-white/75 text-[#644432] hover:bg-white'
               }`}
             >
-              <Shuffle className={`h-3.5 w-3.5 ${shuffling ? 'animate-spin' : ''}`} />
+              {asciiMode ? (
+                <span className="font-mono">[~]</span>
+              ) : (
+                <Shuffle className={`h-3.5 w-3.5 ${shuffling ? 'animate-spin' : ''}`} />
+              )}
               <span>Shuffle</span>
             </button>
 
@@ -514,7 +528,7 @@ export function SingleDrawView({
                   : 'border-amber-500/35 bg-amber-100/80 text-amber-950 hover:bg-amber-100'
               }`}
             >
-              <CalendarHeart className="h-3.5 w-3.5" />
+              {asciiMode ? <span className="font-mono">[#]</span> : <CalendarHeart className="h-3.5 w-3.5" />}
               <span>Daily</span>
             </button>
           </div>

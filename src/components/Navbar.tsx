@@ -29,19 +29,21 @@ export function Navbar({
   totalCards,
   journalCount,
 }: NavbarProps) {
-  const tabs: { id: ActiveTab; label: string; icon: React.ReactNode; badge?: string }[] = [
-    { id: 'draw', label: 'Draw', icon: <Sparkles className="h-3.5 w-3.5" /> },
-    { id: 'spread', label: '3-Card Spread', icon: <Layers className="h-3.5 w-3.5" /> },
+  const tabs: { id: ActiveTab; label: string; icon: React.ReactNode; asciiIcon: string; badge?: string }[] = [
+    { id: 'draw', label: 'Draw', icon: <Sparkles className="h-3.5 w-3.5" />, asciiIcon: '[*]' },
+    { id: 'spread', label: '3-Card Spread', icon: <Layers className="h-3.5 w-3.5" />, asciiIcon: '[|||]' },
     {
       id: 'gallery',
       label: 'Deck',
       icon: <Grid2x2 className="h-3.5 w-3.5" />,
+      asciiIcon: '[###]',
       badge: `${discoveredCount}/${totalCards}`,
     },
     {
       id: 'journal',
       label: 'Journal',
       icon: <BookHeart className="h-3.5 w-3.5" />,
+      asciiIcon: '[=]',
       badge: journalCount > 0 ? String(journalCount) : undefined,
     },
   ];
@@ -57,7 +59,7 @@ export function Navbar({
           <span
             className={`flex h-8 w-8 items-center justify-center rounded-full shadow-sm transition-transform duration-300 group-hover:rotate-12 group-hover:scale-105 ${
               asciiMode
-                ? 'bg-[#39c5bb]/20 font-mono text-xs font-bold text-[#2b8a84] dark:text-[#39c5bb]'
+                ? 'bg-[#39c5bb]/20 font-mono text-[11px] font-bold text-[#223699] dark:text-[#6ef2e8]'
                 : 'bg-gradient-to-br from-amber-200/90 via-orange-200/80 to-rose-200/80 text-base'
             }`}
           >
@@ -116,7 +118,11 @@ export function Navbar({
                     }`}
                   />
                 )}
-                {tab.icon}
+                {asciiMode ? (
+                  <span className="font-mono text-[10px] opacity-85">{tab.asciiIcon}</span>
+                ) : (
+                  tab.icon
+                )}
                 <span>{tab.label}</span>
                 {tab.badge && (
                   <span
@@ -139,36 +145,44 @@ export function Navbar({
           {/* Hand-Coded ASCII Art Mode Switch */}
           <button
             onClick={onToggleAscii}
-            title={asciiMode ? 'Switch back to Watercolor Art' : 'Switch to Hand-Coded ASCII Art Mode'}
+            title={asciiMode ? 'Switch back to Watercolor Art' : 'Switch to Full ASCII Art Mode'}
             aria-pressed={asciiMode}
             className={`flex h-8 cursor-pointer items-center gap-1.5 rounded-full border px-2.5 text-xs font-semibold transition-all hover:scale-105 active:scale-95 ${
               asciiMode
-                ? 'border-[#39c5bb]/70 bg-[#39c5bb]/20 text-[#1d7a74] shadow-sm dark:text-[#6ef2e8]'
+                ? 'border-[#39c5bb]/70 bg-[#39c5bb]/20 font-mono text-[#1d7a74] shadow-sm dark:text-[#6ef2e8]'
                 : theme === 'moonlit'
                   ? 'border-purple-300/20 bg-white/5 text-purple-100 hover:bg-white/15'
                   : 'border-amber-900/15 bg-white/60 text-amber-900 hover:bg-white'
             }`}
           >
-            <Terminal className="h-3.5 w-3.5" />
-            <span>ASCII</span>
-            <span
-              className={`inline-block h-2 w-2 rounded-full transition-colors ${
-                asciiMode ? 'bg-[#39c5bb]' : 'bg-current opacity-30'
-              }`}
-            />
+            {asciiMode ? (
+              <span className="font-mono text-[11px]">&gt;_ ASCII:ON</span>
+            ) : (
+              <>
+                <Terminal className="h-3.5 w-3.5" />
+                <span>ASCII</span>
+                <span className="inline-block h-2 w-2 rounded-full bg-current opacity-30" />
+              </>
+            )}
           </button>
 
           <button
             onClick={onToggleSound}
             title={soundEnabled ? 'Mute wind chimes' : 'Enable gentle wind chimes'}
             aria-label={soundEnabled ? 'Mute sound' : 'Enable sound'}
-            className={`flex h-8 w-8 cursor-pointer items-center justify-center rounded-full border transition-all hover:scale-105 active:scale-95 ${
+            className={`flex h-8 cursor-pointer items-center justify-center rounded-full border px-2 transition-all hover:scale-105 active:scale-95 ${
               theme === 'moonlit'
                 ? 'border-purple-300/20 bg-white/5 text-purple-100 hover:bg-white/15'
                 : 'border-amber-900/15 bg-white/60 text-amber-900 hover:bg-white'
             }`}
           >
-            {soundEnabled ? <Volume2 className="h-3.5 w-3.5" /> : <VolumeX className="h-3.5 w-3.5 opacity-60" />}
+            {asciiMode ? (
+              <span className="font-mono text-[11px] font-bold">{soundEnabled ? '[~]' : '[x]'}</span>
+            ) : soundEnabled ? (
+              <Volume2 className="h-3.5 w-3.5" />
+            ) : (
+              <VolumeX className="h-3.5 w-3.5 opacity-60" />
+            )}
           </button>
 
           <button
@@ -181,7 +195,11 @@ export function Navbar({
                 : 'border-amber-900/15 bg-white/60 text-amber-900 hover:bg-white'
             }`}
           >
-            {theme === 'sunlit' ? (
+            {asciiMode ? (
+              <span className="font-mono text-[11px]">
+                {theme === 'sunlit' ? '[(c)] Moonlit' : '[(*)] Sunlit'}
+              </span>
+            ) : theme === 'sunlit' ? (
               <>
                 <Moon className="h-3.5 w-3.5 text-indigo-500" />
                 <span className="hidden md:inline">Moonlit</span>

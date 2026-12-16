@@ -166,6 +166,7 @@ export function App() {
             >
               <JournalView
                 theme={theme}
+                asciiMode={asciiMode}
                 soundEnabled={soundEnabled}
                 entries={journal}
                 onDeleteEntry={handleDeleteEntry}

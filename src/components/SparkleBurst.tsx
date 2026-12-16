@@ -2,22 +2,23 @@ import { AnimatePresence, motion } from 'framer-motion';
 
 interface SparkleBurstProps {
   triggerKey: number;
+  asciiMode?: boolean;
 }
 
 const PARTICLES = [
-  { angle: 0, dist: 82, glyph: '✦', color: 'text-amber-400' },
-  { angle: 36, dist: 96, glyph: '🫧', color: 'text-sky-300' },
-  { angle: 72, dist: 78, glyph: '✧', color: 'text-rose-300' },
-  { angle: 108, dist: 92, glyph: '✦', color: 'text-amber-300' },
-  { angle: 144, dist: 86, glyph: '✿', color: 'text-pink-300' },
-  { angle: 180, dist: 80, glyph: '✧', color: 'text-amber-400' },
-  { angle: 216, dist: 95, glyph: '🫧', color: 'text-sky-300' },
-  { angle: 252, dist: 84, glyph: '✦', color: 'text-rose-300' },
-  { angle: 288, dist: 90, glyph: '✿', color: 'text-amber-300' },
-  { angle: 324, dist: 76, glyph: '✧', color: 'text-emerald-300' },
+  { angle: 0, dist: 82, glyph: '✦', ascii: '*', color: 'text-amber-400' },
+  { angle: 36, dist: 96, glyph: '🫧', ascii: 'o', color: 'text-sky-300' },
+  { angle: 72, dist: 78, glyph: '✧', ascii: '+', color: 'text-rose-300' },
+  { angle: 108, dist: 92, glyph: '✦', ascii: '#', color: 'text-amber-300' },
+  { angle: 144, dist: 86, glyph: '✿', ascii: '@', color: 'text-pink-300' },
+  { angle: 180, dist: 80, glyph: '✧', ascii: '*', color: 'text-amber-400' },
+  { angle: 216, dist: 95, glyph: '🫧', ascii: '~', color: 'text-sky-300' },
+  { angle: 252, dist: 84, glyph: '✦', ascii: '+', color: 'text-rose-300' },
+  { angle: 288, dist: 90, glyph: '✿', ascii: '%', color: 'text-amber-300' },
+  { angle: 324, dist: 76, glyph: '✧', ascii: ':', color: 'text-emerald-300' },
 ];
 
-export function SparkleBurst({ triggerKey }: SparkleBurstProps) {
+export function SparkleBurst({ triggerKey, asciiMode = false }: SparkleBurstProps) {
   if (triggerKey === 0) return null;
 
   return (
@@ -44,9 +45,11 @@ export function SparkleBurst({ triggerKey }: SparkleBurstProps) {
                   ease: [0.22, 1, 0.36, 1],
                   delay: idx * 0.02,
                 }}
-                className={`absolute -left-2 -top-2 select-none text-sm ${p.color}`}
+                className={`absolute -left-2 -top-2 select-none text-sm ${
+                  asciiMode ? 'font-mono font-bold text-[#39c5bb]' : p.color
+                }`}
               >
-                {p.glyph}
+                {asciiMode ? p.ascii : p.glyph}
               </motion.span>
             );
           })}

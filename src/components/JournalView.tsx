@@ -7,6 +7,7 @@ import { playSoftPop } from '../utils/sound';
 
 interface JournalViewProps {
   theme: ThemeMode;
+  asciiMode: boolean;
   soundEnabled: boolean;
   entries: ReadingEntry[];
   onDeleteEntry: (id: string) => void;
@@ -17,6 +18,7 @@ interface JournalViewProps {
 
 export function JournalView({
   theme,
+  asciiMode,
   soundEnabled,
   entries,
   onDeleteEntry,
@@ -78,7 +80,7 @@ export function JournalView({
                 onClick={() => setConfirmClear(true)}
                 className="flex cursor-pointer items-center gap-1.5 rounded-full border border-rose-400/30 px-3.5 py-1.5 text-xs font-semibold text-rose-500 transition hover:bg-rose-500/10"
               >
-                <Trash2 className="h-3.5 w-3.5" />
+                {asciiMode ? <span className="font-mono">[x]</span> : <Trash2 className="h-3.5 w-3.5" />}
                 <span>Clear Journal</span>
               </button>
             )}
@@ -93,7 +95,7 @@ export function JournalView({
           className="oracle-glass mx-auto my-8 flex max-w-md flex-col items-center rounded-[30px] px-8 py-12 text-center"
         >
           <div className="mb-4 flex h-14 w-14 items-center justify-center rounded-full bg-amber-500/15 text-amber-600 dark:text-amber-200">
-            <BookHeart className="h-6 w-6" />
+            {asciiMode ? <span className="font-mono text-base font-bold">[=]</span> : <BookHeart className="h-6 w-6" />}
           </div>
           <h3
             className="mb-2 text-xl italic"
@@ -109,7 +111,7 @@ export function JournalView({
             className="flex cursor-pointer items-center gap-2 rounded-full bg-gradient-to-r from-[#a66746] to-[#cc8563] px-5 py-2.5 text-xs font-bold tracking-[0.16em] text-amber-50 uppercase shadow-md transition hover:-translate-y-0.5"
             style={{ fontFamily: 'var(--font-serif-caps)' }}
           >
-            <Sparkles className="h-3.5 w-3.5" />
+            {asciiMode ? <span className="font-mono">[*]</span> : <Sparkles className="h-3.5 w-3.5" />}
             <span>Draw a Card</span>
           </button>
         </motion.div>
@@ -129,7 +131,11 @@ export function JournalView({
                   <div className="mb-3 flex items-start justify-between gap-2">
                     <div className="flex items-center gap-2.5">
                       <span className="flex h-10 w-10 items-center justify-center rounded-full border border-amber-500/20 bg-amber-50/75 text-xl dark:bg-indigo-950/60">
-                        {entry.card.symbol}
+                        {asciiMode ? (
+                          <span className="font-mono text-xs font-bold">[{entry.card.numeral}]</span>
+                        ) : (
+                          entry.card.symbol
+                        )}
                       </span>
                       <div>
                         <h3
@@ -162,7 +168,8 @@ export function JournalView({
 
                   {entry.intention && (
                     <p className="mb-2 inline-block rounded-full bg-amber-500/10 px-2.5 py-0.5 text-[11px] italic">
-                      ✦ {entry.intention}
+                      {asciiMode ? '>_ ' : '✦ '}
+                      {entry.intention}
                     </p>
                   )}
 
@@ -185,7 +192,7 @@ export function JournalView({
                       title="Copy fortune"
                       className="flex h-7 w-7 cursor-pointer items-center justify-center rounded-full border border-amber-500/20 opacity-75 transition hover:opacity-100"
                     >
-                      <Copy className="h-3.5 w-3.5" />
+                      {asciiMode ? <span className="font-mono text-[10px]">[=]</span> : <Copy className="h-3.5 w-3.5" />}
                     </button>
                     <button
                       onClick={() => {
@@ -195,7 +202,7 @@ export function JournalView({
                       title="Delete entry"
                       className="flex h-7 w-7 cursor-pointer items-center justify-center rounded-full border border-rose-400/25 text-rose-500 opacity-75 transition hover:bg-rose-500/10 hover:opacity-100"
                     >
-                      <Trash2 className="h-3.5 w-3.5" />
+                      {asciiMode ? <span className="font-mono text-[10px]">[x]</span> : <Trash2 className="h-3.5 w-3.5" />}
                     </button>
                   </div>
                 </div>

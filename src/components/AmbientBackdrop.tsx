@@ -1,13 +1,13 @@
 import { memo, useMemo } from 'react';
-import { ASCII_MIKU_LEFT, ASCII_ORACLE_GIRL_RIGHT } from '../data/asciiArt';
 import type { ThemeMode } from '../types/oracle';
+import { AsciiBackdrop } from './AsciiBackdrop';
 
 interface AmbientBackdropProps {
   theme: ThemeMode;
   asciiMode: boolean;
 }
 
-const ASCII_GLYPHS = ['✦', '♪', '°', '✧', '♫', '~', '✿', '*', 'o'];
+const ASCII_GLYPHS = ['*', '+', '.', ':', '~', '*', '+', '.', '~'];
 
 export const AmbientBackdrop = memo(function AmbientBackdrop({
   theme,
@@ -35,28 +35,8 @@ export const AmbientBackdrop = memo(function AmbientBackdrop({
     >
       {asciiMode ? (
         <>
-          {/* Hand-coded Angel Miku ASCII art on left */}
-          <pre
-            className={`fixed bottom-2 left-2 hidden select-none font-mono text-[9.5px] leading-[1.15] lg:block xl:left-6 xl:text-[11px] ${
-              theme === 'moonlit'
-                ? 'text-[#39c5bb]/55 drop-shadow-[0_0_8px_rgba(57,197,187,0.35)]'
-                : 'text-[#2b8a84]/45'
-            }`}
-          >
-            {ASCII_MIKU_LEFT}
-          </pre>
-
-          {/* Hand-coded Butterfly Oracle Girl ASCII art on right */}
-          <pre
-            className={`fixed bottom-2 right-2 hidden select-none font-mono text-[9.5px] leading-[1.15] lg:block xl:right-6 xl:text-[11px] ${
-              theme === 'moonlit'
-                ? 'text-rose-300/50 drop-shadow-[0_0_8px_rgba(244,114,182,0.3)]'
-                : 'text-[#8c4a55]/45'
-            }`}
-          >
-            {ASCII_ORACLE_GIRL_RIGHT}
-          </pre>
-
+          {/* Massive ultra-high-resolution dense ASCII halftone backdrop */}
+          <AsciiBackdrop theme={theme} />
           {/* Subtle retro scanlines */}
           <div className="ascii-scanlines fixed inset-0" />
         </>
@@ -104,8 +84,8 @@ export const AmbientBackdrop = memo(function AmbientBackdrop({
           >
             {asciiMode ? (
               <span
-                className={`font-mono text-xs ${
-                  theme === 'moonlit' ? 'text-[#39c5bb]/70' : 'text-[#2b8a84]/55'
+                className={`font-mono text-xs font-bold ${
+                  theme === 'moonlit' ? 'text-[#39c5bb]/75' : 'text-[#223699]/55'
                 }`}
               >
                 {b.glyph}

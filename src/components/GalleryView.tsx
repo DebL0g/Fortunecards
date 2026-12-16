@@ -1,10 +1,10 @@
 import { useState } from 'react';
 import { AnimatePresence, motion } from 'framer-motion';
 import { Eye, EyeOff, Lock, X } from 'lucide-react';
-import { ASCII_CARD_ART } from '../data/asciiArt';
 import { CARDS, FORTUNES, MOOD_META } from '../data/oracleData';
 import type { Mood, OracleCard, ThemeMode } from '../types/oracle';
 import { playSoftPop } from '../utils/sound';
+import { AsciiCardGraphic } from './AsciiCardGraphic';
 
 interface GalleryViewProps {
   theme: ThemeMode;
@@ -41,7 +41,7 @@ export function GalleryView({ theme, asciiMode, soundEnabled, discoveredIds }: G
         <div className="oracle-glass mt-4 flex w-full max-w-md flex-col gap-2 rounded-2xl px-4 py-3">
           <div className="flex items-center justify-between text-xs font-semibold">
             <span>
-              ✦ Discovered: {discoveredIds.length} / {CARDS.length}
+              {asciiMode ? '[*] ' : '✦ '}Discovered: {discoveredIds.length} / {CARDS.length}
             </span>
             <span>{progress}%</span>
           </div>
@@ -74,7 +74,13 @@ export function GalleryView({ theme, asciiMode, soundEnabled, discoveredIds }: G
                     : 'border-amber-900/10 bg-white/60 text-[#7a5c49] hover:bg-white'
               }`}
             >
-              {m === 'all' ? '🌊 All' : `${MOOD_META[m].icon} ${MOOD_META[m].shortLabel}`}
+              {m === 'all'
+                ? asciiMode
+                  ? '[~] All'
+                  : '🌊 All'
+                : asciiMode
+                  ? `[${m === 'good' ? '*' : m === 'neutral' ? 'c' : m === 'bad' ? '@' : ':3'}] ${MOOD_META[m].shortLabel}`
+                  : `${MOOD_META[m].icon} ${MOOD_META[m].shortLabel}`}
             </button>
           ))}
 
@@ -89,7 +95,13 @@ export function GalleryView({ theme, asciiMode, soundEnabled, discoveredIds }: G
                 : 'border-amber-900/15 bg-white/70 text-[#664938] hover:bg-white'
             }`}
           >
-            {peekAll ? <EyeOff className="h-3 w-3" /> : <Eye className="h-3 w-3" />}
+            {asciiMode ? (
+              <span className="font-mono">{peekAll ? '[-]' : '[o]'}</span>
+            ) : peekAll ? (
+              <EyeOff className="h-3 w-3" />
+            ) : (
+              <Eye className="h-3 w-3" />
+            )}
             <span>{peekAll ? 'Hide Undiscovered' : 'Peek All'}</span>
           </button>
         </div>
@@ -129,16 +141,22 @@ export function GalleryView({ theme, asciiMode, soundEnabled, discoveredIds }: G
                 {card.numeral}
               </span>
 
-              {isUnlocked && asciiMode && ASCII_CARD_ART[card.id] ? (
-                <pre
-                  className={`my-2 rounded-lg border border-dashed px-2 py-1 text-left font-mono text-[8.5px] leading-[1.1] ${
+              {isUnlocked && asciiMode ? (
+                <div
+                  className={`my-2 rounded-lg border border-dashed px-2 py-1 ${
                     theme === 'moonlit'
-                      ? 'border-[#39c5bb]/35 bg-indigo-950/50 text-[#6ef2e8]'
-                      : 'border-amber-800/20 bg-amber-50/90 text-[#4a3427]'
+                      ? 'border-[#39c5bb]/35 bg-indigo-950/50'
+                      : 'border-[#223699]/25 bg-white/80'
                   }`}
                 >
-                  {ASCII_CARD_ART[card.id]}
-                </pre>
+                  <AsciiCardGraphic
+                    variant="front"
+                    cardId={card.id}
+                    symbol={card.symbol}
+                    theme={theme}
+                    size="xs"
+                  />
+                </div>
               ) : (
                 <div
                   className={`my-3 flex h-14 w-14 items-center justify-center rounded-full border text-3xl ${
@@ -149,7 +167,13 @@ export function GalleryView({ theme, asciiMode, soundEnabled, discoveredIds }: G
                       : 'border-dashed border-amber-500/30 bg-amber-500/5 text-base opacity-60'
                   }`}
                 >
-                  {isUnlocked ? card.symbol : <Lock className="h-4 w-4" />}
+                  {isUnlocked ? (
+                    card.symbol
+                  ) : asciiMode ? (
+                    <span className="font-mono text-xs font-bold">[?]</span>
+                  ) : (
+                    <Lock className="h-4 w-4" />
+                  )}
                 </div>
               )}
 
@@ -194,19 +218,37 @@ export function GalleryView({ theme, asciiMode, soundEnabled, discoveredIds }: G
                 aria-label="Close card details"
                 className="absolute right-4 top-4 flex h-8 w-8 cursor-pointer items-center justify-center rounded-full border border-amber-500/20 opacity-75 hover:opacity-100"
               >
-                <X className="h-4 w-4" />
+                {asciiMode ? <span className="font-mono text-xs font-bold">[x]</span> : <X className="h-4 w-4" />}
               </button>
 
               <span
                 className="text-[10px] font-bold tracking-[0.25em] uppercase opacity-65"
-                style={{ fontFamily: 'var(--font-serif-caps)' }}
+                style={{ fontFamily: asciiMode ? 'var(--font-cute)' : 'var(--font-serif-caps)' }}
               >
                 Card {selectedCard.numeral} · {selectedCard.element}
               </span>
 
-              <div className="mx-auto my-4 flex h-20 w-20 items-center justify-center rounded-full border border-amber-500/25 bg-amber-50/70 text-5xl shadow-inner dark:bg-indigo-950/60">
-                {selectedCard.symbol}
-              </div>
+              {asciiMode ? (
+                <div
+                  className={`mx-auto my-4 inline-block rounded-2xl border border-dashed px-4 py-2 ${
+                    theme === 'moonlit'
+                      ? 'border-[#39c5bb]/40 bg-indigo-950/60'
+                      : 'border-[#223699]/25 bg-white/85'
+                  }`}
+                >
+                  <AsciiCardGraphic
+                    variant="front"
+                    cardId={selectedCard.id}
+                    symbol={selectedCard.symbol}
+                    theme={theme}
+                    size="md"
+                  />
+                </div>
+              ) : (
+                <div className="mx-auto my-4 flex h-20 w-20 items-center justify-center rounded-full border border-amber-500/25 bg-amber-50/70 text-5xl shadow-inner dark:bg-indigo-950/60">
+                  {selectedCard.symbol}
+                </div>
+              )}
 
               <h3
                 className="text-lg font-semibold tracking-[0.16em] uppercase"
@@ -234,7 +276,7 @@ export function GalleryView({ theme, asciiMode, soundEnabled, discoveredIds }: G
 
               <div className="mt-5 rounded-2xl border border-amber-500/20 bg-amber-500/[0.06] p-4 text-xs leading-relaxed">
                 <span className="mb-1 block text-[10px] font-bold tracking-[0.18em] uppercase opacity-70">
-                  🫧 Water&apos;s Whisper
+                  {asciiMode ? '>_ ' : '🫧 '}Water&apos;s Whisper
                 </span>
                 {selectedCard.whisper}
               </div>
