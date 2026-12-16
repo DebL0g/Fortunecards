@@ -95,3 +95,10 @@ To build for production:
 npm run build
 npm run preview
 ```
+
+## Artwork & Image Credits
+
+> **Disclaimer:** None of the illustrations or images used in this project (`dream-clouds.jpg`, `goldfish-girl.jpg`, `favicon.jpg`, etc.) are my own original artwork. They were sourced from **Pinterest** and **X (formerly Twitter)**, and **all rights belong solely to their respective original artists**.
+>
+> This repository is a **non-commercial, personal project** created for fun and learning. If you are the creator of any artwork featured here (or know the original artist) and would like proper attribution added—or would like the artwork removed—please open an issue or contact me and I will credit or remove it promptly.
+
