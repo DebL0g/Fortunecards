@@ -8,6 +8,7 @@ import { OracleCardView } from './OracleCardView';
 
 interface SpreadViewProps {
   theme: ThemeMode;
+  asciiMode: boolean;
   soundEnabled: boolean;
   onDiscoverCard: (cardId: string) => void;
   onSaveEntry: (entry: ReadingEntry) => void;
@@ -31,6 +32,7 @@ function pickShuffledSample(count: number): OracleCard[] {
 
 export function SpreadView({
   theme,
+  asciiMode,
   soundEnabled,
   onDiscoverCard,
   onSaveEntry,
@@ -227,6 +229,7 @@ export function SpreadView({
                     flipped={slot.revealed}
                     onClick={() => handleRevealSlot(idx)}
                     theme={theme}
+                    asciiMode={asciiMode}
                     size="sm"
                     backLabel={`Reveal ${slot.position}`}
                   />

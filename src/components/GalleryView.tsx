@@ -1,17 +1,19 @@
 import { useState } from 'react';
 import { AnimatePresence, motion } from 'framer-motion';
 import { Eye, EyeOff, Lock, X } from 'lucide-react';
+import { ASCII_CARD_ART } from '../data/asciiArt';
 import { CARDS, FORTUNES, MOOD_META } from '../data/oracleData';
 import type { Mood, OracleCard, ThemeMode } from '../types/oracle';
 import { playSoftPop } from '../utils/sound';
 
 interface GalleryViewProps {
   theme: ThemeMode;
+  asciiMode: boolean;
   soundEnabled: boolean;
   discoveredIds: string[];
 }
 
-export function GalleryView({ theme, soundEnabled, discoveredIds }: GalleryViewProps) {
+export function GalleryView({ theme, asciiMode, soundEnabled, discoveredIds }: GalleryViewProps) {
   const [filter, setFilter] = useState<Mood | 'all'>('all');
   const [peekAll, setPeekAll] = useState(false);
   const [selectedCard, setSelectedCard] = useState<OracleCard | null>(null);
@@ -127,17 +129,29 @@ export function GalleryView({ theme, soundEnabled, discoveredIds }: GalleryViewP
                 {card.numeral}
               </span>
 
-              <div
-                className={`my-3 flex h-14 w-14 items-center justify-center rounded-full border text-3xl ${
-                  isUnlocked
-                    ? theme === 'moonlit'
-                      ? 'border-amber-200/30 bg-indigo-950/60'
-                      : 'border-amber-800/15 bg-amber-50/90'
-                    : 'border-dashed border-amber-500/30 bg-amber-500/5 text-base opacity-60'
-                }`}
-              >
-                {isUnlocked ? card.symbol : <Lock className="h-4 w-4" />}
-              </div>
+              {isUnlocked && asciiMode && ASCII_CARD_ART[card.id] ? (
+                <pre
+                  className={`my-2 rounded-lg border border-dashed px-2 py-1 text-left font-mono text-[8.5px] leading-[1.1] ${
+                    theme === 'moonlit'
+                      ? 'border-[#39c5bb]/35 bg-indigo-950/50 text-[#6ef2e8]'
+                      : 'border-amber-800/20 bg-amber-50/90 text-[#4a3427]'
+                  }`}
+                >
+                  {ASCII_CARD_ART[card.id]}
+                </pre>
+              ) : (
+                <div
+                  className={`my-3 flex h-14 w-14 items-center justify-center rounded-full border text-3xl ${
+                    isUnlocked
+                      ? theme === 'moonlit'
+                        ? 'border-amber-200/30 bg-indigo-950/60'
+                        : 'border-amber-800/15 bg-amber-50/90'
+                      : 'border-dashed border-amber-500/30 bg-amber-500/5 text-base opacity-60'
+                  }`}
+                >
+                  {isUnlocked ? card.symbol : <Lock className="h-4 w-4" />}
+                </div>
+              )}
 
               <div>
                 <h3

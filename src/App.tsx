@@ -14,6 +14,7 @@ import { playSoftPop } from './utils/sound';
 export function App() {
   const [activeTab, setActiveTab] = useState<ActiveTab>('draw');
   const [theme, setTheme] = useLocalStorage<ThemeMode>('oracle-theme', 'sunlit');
+  const [asciiMode, setAsciiMode] = useLocalStorage<boolean>('oracle-ascii', false);
   const [soundEnabled, setSoundEnabled] = useLocalStorage<boolean>('oracle-sound', true);
   const [discoveredIds, setDiscoveredIds] = useLocalStorage<string[]>('oracle-discovered', []);
   const [journal, setJournal] = useLocalStorage<ReadingEntry[]>('oracle-journal', []);
@@ -27,6 +28,15 @@ export function App() {
       root.classList.remove('theme-moonlit');
     }
   }, [theme]);
+
+  useEffect(() => {
+    const root = document.documentElement;
+    if (asciiMode) {
+      root.classList.add('mode-ascii');
+    } else {
+      root.classList.remove('mode-ascii');
+    }
+  }, [asciiMode]);
 
   const showToast = (msg: string) => {
     setToast(msg);
@@ -56,7 +66,7 @@ export function App() {
 
   return (
     <div className="relative flex min-h-screen flex-col">
-      <AmbientBackdrop theme={theme} />
+      <AmbientBackdrop theme={theme} asciiMode={asciiMode} />
 
       <Navbar
         activeTab={activeTab}
@@ -68,6 +78,15 @@ export function App() {
         onToggleTheme={() => {
           playSoftPop(soundEnabled);
           setTheme((prev) => (prev === 'sunlit' ? 'moonlit' : 'sunlit'));
+        }}
+        asciiMode={asciiMode}
+        onToggleAscii={() => {
+          playSoftPop(soundEnabled);
+          setAsciiMode((prev) => {
+            const next = !prev;
+            showToast(next ? 'ASCII Art Mode ON (｡•̀ᴗ-)✧' : 'Watercolor Mode ON 🫧');
+            return next;
+          });
         }}
         soundEnabled={soundEnabled}
         onToggleSound={() => setSoundEnabled((prev) => !prev)}
@@ -89,6 +108,7 @@ export function App() {
             >
               <SingleDrawView
                 theme={theme}
+                asciiMode={asciiMode}
                 soundEnabled={soundEnabled}
                 onDiscoverCard={handleDiscoverCard}
                 onSaveEntry={handleSaveEntry}
@@ -108,6 +128,7 @@ export function App() {
             >
               <SpreadView
                 theme={theme}
+                asciiMode={asciiMode}
                 soundEnabled={soundEnabled}
                 onDiscoverCard={handleDiscoverCard}
                 onSaveEntry={handleSaveEntry}
@@ -127,6 +148,7 @@ export function App() {
             >
               <GalleryView
                 theme={theme}
+                asciiMode={asciiMode}
                 soundEnabled={soundEnabled}
                 discoveredIds={discoveredIds}
               />

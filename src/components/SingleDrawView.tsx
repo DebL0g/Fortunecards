@@ -19,6 +19,7 @@ import { SparkleBurst } from './SparkleBurst';
 
 interface SingleDrawViewProps {
   theme: ThemeMode;
+  asciiMode: boolean;
   soundEnabled: boolean;
   onDiscoverCard: (cardId: string) => void;
   onSaveEntry: (entry: ReadingEntry) => void;
@@ -34,6 +35,7 @@ const INTENTION_PROMPTS = [
 
 export function SingleDrawView({
   theme,
+  asciiMode,
   soundEnabled,
   onDiscoverCard,
   onSaveEntry,
@@ -165,9 +167,12 @@ export function SingleDrawView({
         </div>
         <h1
           className="text-2xl italic tracking-wide sm:text-3xl"
-          style={{ fontFamily: 'var(--font-serif-display)', color: 'var(--text-primary)' }}
+          style={{
+            fontFamily: asciiMode ? 'var(--font-cute)' : 'var(--font-serif-display)',
+            color: 'var(--text-primary)',
+          }}
         >
-          let the water tell you something true
+          {asciiMode ? '~* let the water tell you something true *~ (｡•̀ᴗ-)✧' : 'let the water tell you something true'}
         </h1>
         <p
           className="mt-1 text-[10px] tracking-[0.28em] uppercase"
@@ -467,6 +472,7 @@ export function SingleDrawView({
               shuffling={shuffling}
               onClick={handleDraw}
               theme={theme}
+              asciiMode={asciiMode}
               size="md"
               backLabel={shuffling ? 'Shuffling...' : 'Touch to draw'}
             />

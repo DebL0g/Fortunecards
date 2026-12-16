@@ -1,5 +1,6 @@
 import { memo, useCallback } from 'react';
 import { motion, useMotionValue, useSpring } from 'framer-motion';
+import { ASCII_CARD_ART, ASCII_CARD_BACK } from '../data/asciiArt';
 import { MOOD_META } from '../data/oracleData';
 import type { OracleCard, ThemeMode } from '../types/oracle';
 
@@ -9,6 +10,7 @@ interface OracleCardViewProps {
   shuffling?: boolean;
   onClick?: () => void;
   theme: ThemeMode;
+  asciiMode?: boolean;
   size?: 'md' | 'sm';
   backLabel?: string;
 }
@@ -19,6 +21,7 @@ export const OracleCardView = memo(function OracleCardView({
   shuffling = false,
   onClick,
   theme,
+  asciiMode = false,
   size = 'md',
   backLabel = 'Touch to draw',
 }: OracleCardViewProps) {
@@ -103,39 +106,49 @@ export const OracleCardView = memo(function OracleCardView({
                 <span>✧</span>
               </div>
 
-              {/* Cute central celestial water crest SVG */}
+              {/* Cute central celestial water crest SVG or hand-coded ASCII art */}
               <div className="relative flex flex-col items-center justify-center">
-                <svg
-                  viewBox="0 0 120 120"
-                  className={`${size === 'md' ? 'h-24 w-24' : 'h-16 w-16'} text-amber-100/85`}
-                  fill="none"
-                >
-                  <circle cx="60" cy="60" r="46" stroke="currentColor" strokeWidth="0.9" strokeDasharray="3 4" />
-                  <circle cx="60" cy="60" r="36" stroke="currentColor" strokeWidth="0.8" opacity="0.7" />
-                  <path
-                    d="M66 35C54 37 46 47 46 59C46 72 56 82 69 82C60 85 50 81 44 73C38 64 39 51 47 43C53 37 60 34 66 35Z"
-                    fill="currentColor"
-                    opacity="0.85"
-                  />
-                  <path
-                    d="M72 44L74.8 52.2L83 55L74.8 57.8L72 66L69.2 57.8L61 55L69.2 52.2L72 44Z"
-                    fill="currentColor"
-                  />
-                  <path
-                    d="M36 78C43 74 49 82 56 78C63 74 69 82 76 78C80 76 83 77 86 78"
-                    stroke="currentColor"
-                    strokeWidth="1.2"
-                    strokeLinecap="round"
-                    opacity="0.8"
-                  />
-                  <path
-                    d="M44 85C50 82 55 88 61 85C67 82 72 87 78 85"
-                    stroke="currentColor"
-                    strokeWidth="1"
-                    strokeLinecap="round"
-                    opacity="0.6"
-                  />
-                </svg>
+                {asciiMode ? (
+                  <pre
+                    className={`select-none font-mono leading-[1.12] ${
+                      size === 'md' ? 'text-[10px]' : 'text-[7.5px]'
+                    } ${theme === 'moonlit' ? 'text-[#6ef2e8]' : 'text-amber-100'}`}
+                  >
+                    {ASCII_CARD_BACK}
+                  </pre>
+                ) : (
+                  <svg
+                    viewBox="0 0 120 120"
+                    className={`${size === 'md' ? 'h-24 w-24' : 'h-16 w-16'} text-amber-100/85`}
+                    fill="none"
+                  >
+                    <circle cx="60" cy="60" r="46" stroke="currentColor" strokeWidth="0.9" strokeDasharray="3 4" />
+                    <circle cx="60" cy="60" r="36" stroke="currentColor" strokeWidth="0.8" opacity="0.7" />
+                    <path
+                      d="M66 35C54 37 46 47 46 59C46 72 56 82 69 82C60 85 50 81 44 73C38 64 39 51 47 43C53 37 60 34 66 35Z"
+                      fill="currentColor"
+                      opacity="0.85"
+                    />
+                    <path
+                      d="M72 44L74.8 52.2L83 55L74.8 57.8L72 66L69.2 57.8L61 55L69.2 52.2L72 44Z"
+                      fill="currentColor"
+                    />
+                    <path
+                      d="M36 78C43 74 49 82 56 78C63 74 69 82 76 78C80 76 83 77 86 78"
+                      stroke="currentColor"
+                      strokeWidth="1.2"
+                      strokeLinecap="round"
+                      opacity="0.8"
+                    />
+                    <path
+                      d="M44 85C50 82 55 88 61 85C67 82 72 87 78 85"
+                      stroke="currentColor"
+                      strokeWidth="1"
+                      strokeLinecap="round"
+                      opacity="0.6"
+                    />
+                  </svg>
+                )}
               </div>
 
               <div className="text-center">
@@ -174,19 +187,33 @@ export const OracleCardView = memo(function OracleCardView({
               </div>
 
               <div className="my-1 flex flex-col items-center gap-2">
-                <div
-                  className={`animate-bob flex items-center justify-center rounded-full border shadow-inner ${
-                    size === 'md' ? 'h-20 w-20 text-4xl' : 'h-14 w-14 text-3xl'
-                  } ${
-                    theme === 'moonlit'
-                      ? 'border-amber-200/30 bg-indigo-950/60 shadow-purple-900/50'
-                      : 'border-amber-700/15 bg-gradient-to-br from-white via-amber-50/70 to-orange-50/60 shadow-amber-200/40'
-                  }`}
-                >
-                  <span role="img" aria-label={card?.name ?? 'symbol'}>
-                    {card?.symbol ?? '✦'}
-                  </span>
-                </div>
+                {asciiMode && card && ASCII_CARD_ART[card.id] ? (
+                  <pre
+                    className={`rounded-xl border border-dashed px-2.5 py-1.5 text-left font-mono leading-[1.15] ${
+                      size === 'md' ? 'text-[10.5px]' : 'text-[8px]'
+                    } ${
+                      theme === 'moonlit'
+                        ? 'border-[#39c5bb]/40 bg-indigo-950/60 text-[#6ef2e8]'
+                        : 'border-amber-800/25 bg-amber-50/90 text-[#4a3427]'
+                    }`}
+                  >
+                    {ASCII_CARD_ART[card.id]}
+                  </pre>
+                ) : (
+                  <div
+                    className={`animate-bob flex items-center justify-center rounded-full border shadow-inner ${
+                      size === 'md' ? 'h-20 w-20 text-4xl' : 'h-14 w-14 text-3xl'
+                    } ${
+                      theme === 'moonlit'
+                        ? 'border-amber-200/30 bg-indigo-950/60 shadow-purple-900/50'
+                        : 'border-amber-700/15 bg-gradient-to-br from-white via-amber-50/70 to-orange-50/60 shadow-amber-200/40'
+                    }`}
+                  >
+                    <span role="img" aria-label={card?.name ?? 'symbol'}>
+                      {card?.symbol ?? '✦'}
+                    </span>
+                  </div>
+                )}
 
                 <h3
                   className={`font-semibold tracking-[0.16em] uppercase ${

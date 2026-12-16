@@ -1,5 +1,5 @@
 import { motion } from 'framer-motion';
-import { BookHeart, Grid2x2, Layers, Moon, Sparkles, Sun, Volume2, VolumeX } from 'lucide-react';
+import { BookHeart, Grid2x2, Layers, Moon, Sparkles, Sun, Terminal, Volume2, VolumeX } from 'lucide-react';
 import type { ActiveTab, ThemeMode } from '../types/oracle';
 
 interface NavbarProps {
@@ -7,6 +7,8 @@ interface NavbarProps {
   onTabChange: (tab: ActiveTab) => void;
   theme: ThemeMode;
   onToggleTheme: () => void;
+  asciiMode: boolean;
+  onToggleAscii: () => void;
   soundEnabled: boolean;
   onToggleSound: () => void;
   discoveredCount: number;
@@ -19,6 +21,8 @@ export function Navbar({
   onTabChange,
   theme,
   onToggleTheme,
+  asciiMode,
+  onToggleAscii,
   soundEnabled,
   onToggleSound,
   discoveredCount,
@@ -50,21 +54,33 @@ export function Navbar({
           onClick={() => onTabChange('draw')}
           className="group flex cursor-pointer items-center gap-2.5 text-left"
         >
-          <span className="flex h-8 w-8 items-center justify-center rounded-full bg-gradient-to-br from-amber-200/90 via-orange-200/80 to-rose-200/80 text-base shadow-sm transition-transform duration-300 group-hover:rotate-12 group-hover:scale-105">
-            🐠
+          <span
+            className={`flex h-8 w-8 items-center justify-center rounded-full shadow-sm transition-transform duration-300 group-hover:rotate-12 group-hover:scale-105 ${
+              asciiMode
+                ? 'bg-[#39c5bb]/20 font-mono text-xs font-bold text-[#2b8a84] dark:text-[#39c5bb]'
+                : 'bg-gradient-to-br from-amber-200/90 via-orange-200/80 to-rose-200/80 text-base'
+            }`}
+          >
+            {asciiMode ? '><>' : '🐠'}
           </span>
           <div className="leading-tight">
             <span
               className="block text-xs font-semibold tracking-[0.26em] uppercase"
-              style={{ fontFamily: 'var(--font-serif-caps)', color: 'var(--text-primary)' }}
+              style={{
+                fontFamily: asciiMode ? 'var(--font-cute)' : 'var(--font-serif-caps)',
+                color: 'var(--text-primary)',
+              }}
             >
               Oracle
             </span>
             <span
               className="hidden text-[11px] italic sm:block"
-              style={{ fontFamily: 'var(--font-serif-display)', color: 'var(--text-muted)' }}
+              style={{
+                fontFamily: asciiMode ? 'var(--font-cute)' : 'var(--font-serif-display)',
+                color: 'var(--text-muted)',
+              }}
             >
-              water fortune cards
+              {asciiMode ? '[ascii_mode::on]' : 'water fortune cards'}
             </span>
           </div>
         </button>
@@ -92,9 +108,11 @@ export function Navbar({
                     layoutId="activeNavPill"
                     transition={{ type: 'spring', stiffness: 380, damping: 30 }}
                     className={`absolute inset-0 -z-10 rounded-full ${
-                      theme === 'moonlit'
-                        ? 'bg-gradient-to-r from-purple-400/25 via-amber-300/20 to-rose-300/25 ring-1 ring-amber-200/30'
-                        : 'bg-gradient-to-r from-amber-200/75 via-orange-100/85 to-rose-100/80 ring-1 ring-amber-400/35 shadow-sm'
+                      asciiMode
+                        ? 'bg-[#39c5bb]/25 ring-1 ring-[#39c5bb]/60'
+                        : theme === 'moonlit'
+                          ? 'bg-gradient-to-r from-purple-400/25 via-amber-300/20 to-rose-300/25 ring-1 ring-amber-200/30'
+                          : 'bg-gradient-to-r from-amber-200/75 via-orange-100/85 to-rose-100/80 ring-1 ring-amber-400/35 shadow-sm'
                     }`}
                   />
                 )}
@@ -118,6 +136,28 @@ export function Navbar({
 
         {/* Right utility toggles */}
         <div className="order-2 flex items-center gap-1.5 sm:order-3">
+          {/* Hand-Coded ASCII Art Mode Switch */}
+          <button
+            onClick={onToggleAscii}
+            title={asciiMode ? 'Switch back to Watercolor Art' : 'Switch to Hand-Coded ASCII Art Mode'}
+            aria-pressed={asciiMode}
+            className={`flex h-8 cursor-pointer items-center gap-1.5 rounded-full border px-2.5 text-xs font-semibold transition-all hover:scale-105 active:scale-95 ${
+              asciiMode
+                ? 'border-[#39c5bb]/70 bg-[#39c5bb]/20 text-[#1d7a74] shadow-sm dark:text-[#6ef2e8]'
+                : theme === 'moonlit'
+                  ? 'border-purple-300/20 bg-white/5 text-purple-100 hover:bg-white/15'
+                  : 'border-amber-900/15 bg-white/60 text-amber-900 hover:bg-white'
+            }`}
+          >
+            <Terminal className="h-3.5 w-3.5" />
+            <span>ASCII</span>
+            <span
+              className={`inline-block h-2 w-2 rounded-full transition-colors ${
+                asciiMode ? 'bg-[#39c5bb]' : 'bg-current opacity-30'
+              }`}
+            />
+          </button>
+
           <button
             onClick={onToggleSound}
             title={soundEnabled ? 'Mute wind chimes' : 'Enable gentle wind chimes'}
