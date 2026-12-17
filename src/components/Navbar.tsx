@@ -1,6 +1,24 @@
-import { motion } from 'framer-motion';
-import { BookHeart, Grid2x2, Layers, Moon, Sparkles, Sun, Terminal, Volume2, VolumeX } from 'lucide-react';
+import { useEffect, useState } from 'react';
+import {
+  BookHeart,
+  Command,
+  Grid2x2,
+  Layers,
+  Moon,
+  Sparkles,
+  Sun,
+  Terminal,
+  Volume2,
+  VolumeX,
+} from 'lucide-react';
 import type { ActiveTab, ThemeMode } from '../types/oracle';
+import {
+  OriginAwareMenu,
+  SquashToggle,
+  TapPillGlide,
+  type OriginMenuItem,
+  type PillOption,
+} from './motion/TactilePrimitives';
 
 interface NavbarProps {
   activeTab: ActiveTab;
@@ -29,188 +47,257 @@ export function Navbar({
   totalCards,
   journalCount,
 }: NavbarProps) {
-  const tabs: { id: ActiveTab; label: string; icon: React.ReactNode; asciiIcon: string; badge?: string }[] = [
-    { id: 'draw', label: 'Draw', icon: <Sparkles className="h-3.5 w-3.5" />, asciiIcon: '[*]' },
-    { id: 'spread', label: '3-Card Spread', icon: <Layers className="h-3.5 w-3.5" />, asciiIcon: '[|||]' },
+  const [clock, setClock] = useState(() =>
+    new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })
+  );
+
+  useEffect(() => {
+    const id = window.setInterval(() => {
+      setClock(new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }));
+    }, 15000);
+    return () => window.clearInterval(id);
+  }, []);
+
+  const workspaceOptions: PillOption<ActiveTab>[] = [
+    {
+      id: 'draw',
+      label: '1:draw',
+      prefix: asciiMode ? (
+        <span className="font-mono text-[10px]">[*]</span>
+      ) : (
+        <Sparkles className="h-3 w-3" />
+      ),
+    },
+    {
+      id: 'spread',
+      label: '2:spread',
+      prefix: asciiMode ? (
+        <span className="font-mono text-[10px]">[|||]</span>
+      ) : (
+        <Layers className="h-3 w-3" />
+      ),
+    },
     {
       id: 'gallery',
-      label: 'Deck',
-      icon: <Grid2x2 className="h-3.5 w-3.5" />,
-      asciiIcon: '[###]',
+      label: '3:deck',
+      prefix: asciiMode ? (
+        <span className="font-mono text-[10px]">[###]</span>
+      ) : (
+        <Grid2x2 className="h-3 w-3" />
+      ),
       badge: `${discoveredCount}/${totalCards}`,
     },
     {
       id: 'journal',
-      label: 'Journal',
-      icon: <BookHeart className="h-3.5 w-3.5" />,
-      asciiIcon: '[=]',
+      label: '4:log',
+      prefix: asciiMode ? (
+        <span className="font-mono text-[10px]">[=]</span>
+      ) : (
+        <BookHeart className="h-3 w-3" />
+      ),
       badge: journalCount > 0 ? String(journalCount) : undefined,
     },
   ];
 
-  return (
-    <header className="relative z-20 mx-auto w-full max-w-5xl px-4 pt-4 sm:pt-6">
-      <div className="oracle-glass flex flex-wrap items-center justify-between gap-3 rounded-full px-4 py-2.5 sm:px-5">
-        {/* Brand */}
-        <button
-          onClick={() => onTabChange('draw')}
-          className="group flex cursor-pointer items-center gap-2.5 text-left"
-        >
-          <span
-            className={`flex h-8 w-8 items-center justify-center rounded-full shadow-sm transition-transform duration-300 group-hover:rotate-12 group-hover:scale-105 ${
-              asciiMode
-                ? 'bg-[#39c5bb]/20 font-mono text-[11px] font-bold text-[#223699] dark:text-[#6ef2e8]'
-                : 'bg-gradient-to-br from-amber-200/90 via-orange-200/80 to-rose-200/80 text-base'
-            }`}
-          >
-            {asciiMode ? '><>' : '🐠'}
-          </span>
-          <div className="leading-tight">
-            <span
-              className="block text-xs font-semibold tracking-[0.26em] uppercase"
-              style={{
-                fontFamily: asciiMode ? 'var(--font-cute)' : 'var(--font-serif-caps)',
-                color: 'var(--text-primary)',
-              }}
-            >
-              Oracle
-            </span>
-            <span
-              className="hidden text-[11px] italic sm:block"
-              style={{
-                fontFamily: asciiMode ? 'var(--font-cute)' : 'var(--font-serif-display)',
-                color: 'var(--text-muted)',
-              }}
-            >
-              {asciiMode ? '[ascii_mode::on]' : 'water fortune cards'}
-            </span>
-          </div>
-        </button>
+  const menuItems: OriginMenuItem[] = [
+    {
+      id: 'ws-draw',
+      label: 'Workspace 1 · Draw',
+      shortcut: '1',
+      icon: asciiMode ? <span className="font-mono">[*]</span> : <Sparkles className="h-3.5 w-3.5" />,
+      onSelect: () => onTabChange('draw'),
+    },
+    {
+      id: 'ws-spread',
+      label: 'Workspace 2 · 3-Card Spread',
+      shortcut: '2',
+      icon: asciiMode ? <span className="font-mono">[|||]</span> : <Layers className="h-3.5 w-3.5" />,
+      onSelect: () => onTabChange('spread'),
+    },
+    {
+      id: 'ws-deck',
+      label: 'Workspace 3 · Grimoire',
+      shortcut: '3',
+      icon: asciiMode ? <span className="font-mono">[###]</span> : <Grid2x2 className="h-3.5 w-3.5" />,
+      onSelect: () => onTabChange('gallery'),
+    },
+    {
+      id: 'ws-log',
+      label: 'Workspace 4 · Journal',
+      shortcut: '4',
+      icon: asciiMode ? <span className="font-mono">[=]</span> : <BookHeart className="h-3.5 w-3.5" />,
+      onSelect: () => onTabChange('journal'),
+    },
+    {
+      id: 'toggle-ascii',
+      label: asciiMode ? 'Disable ASCII Mode' : 'Enable ASCII Mode',
+      shortcut: 'A',
+      icon: asciiMode ? <span className="font-mono">&gt;_</span> : <Terminal className="h-3.5 w-3.5" />,
+      onSelect: onToggleAscii,
+    },
+    {
+      id: 'toggle-theme',
+      label: theme === 'sunlit' ? 'Switch to Moonlit' : 'Switch to Sunlit',
+      shortcut: 'T',
+      icon: asciiMode ? (
+        <span className="font-mono">{theme === 'sunlit' ? '(c)' : '(*)'}</span>
+      ) : theme === 'sunlit' ? (
+        <Moon className="h-3.5 w-3.5" />
+      ) : (
+        <Sun className="h-3.5 w-3.5" />
+      ),
+      onSelect: onToggleTheme,
+    },
+    {
+      id: 'toggle-sound',
+      label: soundEnabled ? 'Mute Wind Chimes' : 'Enable Wind Chimes',
+      shortcut: 'M',
+      icon: asciiMode ? (
+        <span className="font-mono">{soundEnabled ? '[x]' : '[~]'}</span>
+      ) : soundEnabled ? (
+        <VolumeX className="h-3.5 w-3.5" />
+      ) : (
+        <Volume2 className="h-3.5 w-3.5" />
+      ),
+      onSelect: onToggleSound,
+    },
+  ];
 
-        {/* Navigation pills */}
-        <nav className="order-3 flex w-full items-center justify-center gap-1 sm:order-2 sm:w-auto">
-          {tabs.map((tab) => {
-            const isActive = activeTab === tab.id;
-            return (
-              <button
-                key={tab.id}
-                onClick={() => onTabChange(tab.id)}
-                className={`relative flex cursor-pointer items-center gap-1.5 rounded-full px-3 py-1.5 text-xs font-semibold transition-colors sm:px-3.5 ${
-                  isActive
-                    ? theme === 'moonlit'
-                      ? 'text-amber-100'
-                      : 'text-amber-950'
+  const pillClass = asciiMode
+    ? 'bg-[#39c5bb]/25 ring-1 ring-[#39c5bb]/60'
+    : theme === 'moonlit'
+      ? 'bg-gradient-to-r from-purple-400/25 via-amber-300/20 to-rose-300/25 ring-1 ring-amber-200/35'
+      : 'bg-gradient-to-r from-amber-200/80 via-orange-100/85 to-rose-100/80 ring-1 ring-amber-400/40 shadow-sm';
+
+  return (
+    <header className="relative z-30 mx-auto w-full max-w-6xl px-3 pt-3 sm:px-5 sm:pt-4">
+      {/* Hyprland / Waybar modular floating status bar */}
+      <div className="flex flex-wrap items-center justify-between gap-2">
+        {/* LEFT MODULE: Host + Tap-Pill-Glide Workspaces */}
+        <div className="oracle-glass flex flex-wrap items-center gap-2 rounded-full px-3 py-1.5">
+          <button
+            type="button"
+            onClick={() => onTabChange('draw')}
+            className="flex cursor-pointer items-center gap-1.5 pr-1 font-mono text-[11px] font-bold tracking-wide"
+            style={{ color: 'var(--text-primary)' }}
+          >
+            <span className="inline-flex h-6 w-6 items-center justify-center rounded-full bg-amber-500/15 text-xs">
+              {asciiMode ? '><>' : '🐠'}
+            </span>
+            <span className="hidden sm:inline">oracle@wm</span>
+          </button>
+
+          <span className="hidden h-3.5 w-[1px] bg-current opacity-15 sm:inline-block" />
+
+          <TapPillGlide
+            options={workspaceOptions}
+            value={activeTab}
+            onChange={onTabChange}
+            layoutId="waybarWorkspacePill"
+            pillClassName={pillClass}
+            activeTextClass={theme === 'moonlit' ? 'font-bold text-amber-100' : 'font-bold text-amber-950'}
+            inactiveTextClass={
+              theme === 'moonlit'
+                ? 'font-medium text-purple-200/75 hover:text-purple-100'
+                : 'font-medium text-[#7a5c49] hover:text-[#463125]'
+            }
+            compact
+          />
+        </div>
+
+        {/* CENTER MODULE: Waybar Clock + Mini Cava Visualizer */}
+        <div className="oracle-glass hidden items-center gap-3 rounded-full px-3.5 py-1.5 font-mono text-[11px] font-semibold lg:flex">
+          <span className="opacity-85">{clock}</span>
+          <span className="h-3 w-[1px] bg-current opacity-20" />
+          <div
+            className="flex h-3 items-end gap-[2px]"
+            title={soundEnabled ? 'Chimes active' : 'Chimes muted'}
+            aria-hidden="true"
+          >
+            {[0.8, 1.15, 0.95, 1.3, 0.85].map((dur, idx) => (
+              <span
+                key={idx}
+                className={`w-[2.5px] rounded-full ${
+                  soundEnabled ? 'cava-bar h-full' : 'h-1 opacity-30'
+                } ${
+                  asciiMode
+                    ? 'bg-[#39c5bb]'
                     : theme === 'moonlit'
-                      ? 'text-purple-200/75 hover:text-purple-100'
-                      : 'text-[#7a5c49] hover:text-[#463125]'
+                      ? 'bg-amber-200/80'
+                      : 'bg-[#b57452]/80'
+                }`}
+                style={
+                  {
+                    '--cava-dur': `${dur}s`,
+                    '--cava-delay': `${idx * 0.14}s`,
+                  } as React.CSSProperties
+                }
+              />
+            ))}
+          </div>
+          <span className="text-[10px] opacity-65">
+            {asciiMode ? 'ASCII' : theme === 'moonlit' ? 'MOONLIT' : 'SUNLIT'}
+          </span>
+        </div>
+
+        {/* RIGHT MODULE: Toggle-to-Squash switches + Origin-Aware Menu */}
+        <div className="oracle-glass flex items-center gap-2.5 rounded-full px-3 py-1.5">
+          <SquashToggle
+            checked={asciiMode}
+            onChange={onToggleAscii}
+            label="ASCII"
+            leftGlyph={asciiMode ? '>' : <Terminal className="h-2.5 w-2.5" />}
+            rightGlyph="·"
+            title="Toggle Full ASCII Art Mode (Shortcut: A)"
+          />
+
+          <SquashToggle
+            checked={theme === 'moonlit'}
+            onChange={onToggleTheme}
+            label="Dusk"
+            activeColorClass="bg-indigo-500/30 border-purple-300/50"
+            leftGlyph={asciiMode ? 'c' : <Moon className="h-2.5 w-2.5" />}
+            rightGlyph={asciiMode ? '*' : <Sun className="h-2.5 w-2.5" />}
+            title="Toggle Moonlit / Sunlit Theme (Shortcut: T)"
+          />
+
+          <button
+            type="button"
+            onClick={onToggleSound}
+            title={soundEnabled ? 'Mute chimes (M)' : 'Enable chimes (M)'}
+            aria-label={soundEnabled ? 'Mute sound' : 'Enable sound'}
+            className="flex h-6 w-6 cursor-pointer items-center justify-center rounded-full border border-current/15 text-[10px] opacity-80 transition hover:opacity-100"
+          >
+            {asciiMode ? (
+              <span className="font-mono font-bold">{soundEnabled ? '~' : 'x'}</span>
+            ) : soundEnabled ? (
+              <Volume2 className="h-3 w-3" />
+            ) : (
+              <VolumeX className="h-3 w-3 opacity-60" />
+            )}
+          </button>
+
+          {/* Origin-Aware Menu blooming directly from this trigger */}
+          <OriginAwareMenu
+            title="OracleWM Launcher"
+            align="right"
+            direction="down"
+            items={menuItems}
+            trigger={
+              <span
+                className={`flex h-6 items-center gap-1 rounded-full border px-2 font-mono text-[10px] font-bold transition hover:brightness-105 ${
+                  asciiMode
+                    ? 'border-[#39c5bb]/60 bg-[#39c5bb]/20 text-[#223699] dark:text-[#6ef2e8]'
+                    : theme === 'moonlit'
+                      ? 'border-amber-200/30 bg-white/10 text-amber-100'
+                      : 'border-amber-900/20 bg-amber-100/80 text-amber-950'
                 }`}
               >
-                {isActive && (
-                  <motion.span
-                    layoutId="activeNavPill"
-                    transition={{ type: 'spring', stiffness: 380, damping: 30 }}
-                    className={`absolute inset-0 -z-10 rounded-full ${
-                      asciiMode
-                        ? 'bg-[#39c5bb]/25 ring-1 ring-[#39c5bb]/60'
-                        : theme === 'moonlit'
-                          ? 'bg-gradient-to-r from-purple-400/25 via-amber-300/20 to-rose-300/25 ring-1 ring-amber-200/30'
-                          : 'bg-gradient-to-r from-amber-200/75 via-orange-100/85 to-rose-100/80 ring-1 ring-amber-400/35 shadow-sm'
-                    }`}
-                  />
-                )}
-                {asciiMode ? (
-                  <span className="font-mono text-[10px] opacity-85">{tab.asciiIcon}</span>
-                ) : (
-                  tab.icon
-                )}
-                <span>{tab.label}</span>
-                {tab.badge && (
-                  <span
-                    className={`rounded-full px-1.5 py-0.5 text-[10px] font-bold leading-none ${
-                      theme === 'moonlit'
-                        ? 'bg-white/10 text-amber-200'
-                        : 'bg-amber-900/10 text-amber-900'
-                    }`}
-                  >
-                    {tab.badge}
-                  </span>
-                )}
-              </button>
-            );
-          })}
-        </nav>
-
-        {/* Right utility toggles */}
-        <div className="order-2 flex items-center gap-1.5 sm:order-3">
-          {/* Hand-Coded ASCII Art Mode Switch */}
-          <button
-            onClick={onToggleAscii}
-            title={asciiMode ? 'Switch back to Watercolor Art' : 'Switch to Full ASCII Art Mode'}
-            aria-pressed={asciiMode}
-            className={`flex h-8 cursor-pointer items-center gap-1.5 rounded-full border px-2.5 text-xs font-semibold transition-all hover:scale-105 active:scale-95 ${
-              asciiMode
-                ? 'border-[#39c5bb]/70 bg-[#39c5bb]/20 font-mono text-[#1d7a74] shadow-sm dark:text-[#6ef2e8]'
-                : theme === 'moonlit'
-                  ? 'border-purple-300/20 bg-white/5 text-purple-100 hover:bg-white/15'
-                  : 'border-amber-900/15 bg-white/60 text-amber-900 hover:bg-white'
-            }`}
-          >
-            {asciiMode ? (
-              <span className="font-mono text-[11px]">&gt;_ ASCII:ON</span>
-            ) : (
-              <>
-                <Terminal className="h-3.5 w-3.5" />
-                <span>ASCII</span>
-                <span className="inline-block h-2 w-2 rounded-full bg-current opacity-30" />
-              </>
-            )}
-          </button>
-
-          <button
-            onClick={onToggleSound}
-            title={soundEnabled ? 'Mute wind chimes' : 'Enable gentle wind chimes'}
-            aria-label={soundEnabled ? 'Mute sound' : 'Enable sound'}
-            className={`flex h-8 cursor-pointer items-center justify-center rounded-full border px-2 transition-all hover:scale-105 active:scale-95 ${
-              theme === 'moonlit'
-                ? 'border-purple-300/20 bg-white/5 text-purple-100 hover:bg-white/15'
-                : 'border-amber-900/15 bg-white/60 text-amber-900 hover:bg-white'
-            }`}
-          >
-            {asciiMode ? (
-              <span className="font-mono text-[11px] font-bold">{soundEnabled ? '[~]' : '[x]'}</span>
-            ) : soundEnabled ? (
-              <Volume2 className="h-3.5 w-3.5" />
-            ) : (
-              <VolumeX className="h-3.5 w-3.5 opacity-60" />
-            )}
-          </button>
-
-          <button
-            onClick={onToggleTheme}
-            title={theme === 'sunlit' ? 'Switch to Moonlit Pond' : 'Switch to Sunlit Watercolor'}
-            aria-label="Toggle theme"
-            className={`flex h-8 cursor-pointer items-center gap-1.5 rounded-full border px-2.5 text-xs font-semibold transition-all hover:scale-105 active:scale-95 ${
-              theme === 'moonlit'
-                ? 'border-amber-200/30 bg-indigo-950/60 text-amber-200 hover:bg-indigo-900/70'
-                : 'border-amber-900/15 bg-white/60 text-amber-900 hover:bg-white'
-            }`}
-          >
-            {asciiMode ? (
-              <span className="font-mono text-[11px]">
-                {theme === 'sunlit' ? '[(c)] Moonlit' : '[(*)] Sunlit'}
+                {asciiMode ? '[>]' : <Command className="h-3 w-3" />}
+                <span>Menu</span>
               </span>
-            ) : theme === 'sunlit' ? (
-              <>
-                <Moon className="h-3.5 w-3.5 text-indigo-500" />
-                <span className="hidden md:inline">Moonlit</span>
-              </>
-            ) : (
-              <>
-                <Sun className="h-3.5 w-3.5 text-amber-300" />
-                <span className="hidden md:inline">Sunlit</span>
-              </>
-            )}
-          </button>
+            }
+          />
         </div>
       </div>
     </header>

@@ -4,7 +4,9 @@ import { Bookmark, Eye, RefreshCw, Sparkles } from 'lucide-react';
 import { CARDS, FORTUNES, MOOD_META } from '../data/oracleData';
 import type { OracleCard, ReadingEntry, SpreadSlot, ThemeMode } from '../types/oracle';
 import { playCardFlip, playShuffleChime, playSoftPop, playSparkleSound } from '../utils/sound';
+import { MagneticButton } from './motion/TactilePrimitives';
 import { OracleCardView } from './OracleCardView';
+import { TileWindow } from './TileWindow';
 
 interface SpreadViewProps {
   theme: ThemeMode;
@@ -119,7 +121,15 @@ export function SpreadView({
   };
 
   return (
-    <section className="mx-auto flex w-full max-w-5xl flex-1 flex-col items-center px-4 pb-12 pt-5">
+    <section className="mx-auto flex w-full max-w-6xl flex-1 flex-col px-3 pb-10 pt-3 sm:px-5 sm:pt-4">
+      <TileWindow
+        title="~/oracle/spread.wm"
+        badge={slots ? (allRevealed ? '3/3 REVEALED' : 'READY TO FLIP') : `PICK ${3 - selectedIds.length}`}
+        theme={theme}
+        asciiMode={asciiMode}
+        className="flex-1"
+        bodyClassName="p-5 sm:p-7 flex flex-col items-center justify-center"
+      >
       <div className="mb-6 text-center">
         <h2
           className="text-2xl italic sm:text-3xl"
@@ -189,14 +199,15 @@ export function SpreadView({
               })}
             </div>
 
-            <button
+            <MagneticButton
               onClick={handleQuickDraw}
-              className="flex cursor-pointer items-center gap-2 rounded-full bg-gradient-to-r from-[#a66746] to-[#cc8563] px-6 py-2.5 text-xs font-bold tracking-[0.18em] text-amber-50 uppercase shadow-lg transition-all hover:-translate-y-0.5 active:scale-95"
-              style={{ fontFamily: 'var(--font-serif-caps)' }}
+              strength={0.32}
+              className="cursor-pointer rounded-full bg-gradient-to-r from-[#a66746] to-[#cc8563] px-6 py-2.5 text-xs font-bold tracking-[0.18em] text-amber-50 uppercase shadow-lg"
+              style={{ fontFamily: asciiMode ? 'var(--font-cute)' : 'var(--font-serif-caps)' }}
             >
               {asciiMode ? <span className="font-mono">[*]</span> : <Sparkles className="h-3.5 w-3.5" />}
               <span>Quick Draw 3 Cards</span>
-            </button>
+            </MagneticButton>
           </motion.div>
         ) : (
           <motion.div
@@ -278,19 +289,19 @@ export function SpreadView({
             {/* Spread controls */}
             <div className="flex flex-wrap items-center justify-center gap-3">
               {!allRevealed && (
-                <button
+                <MagneticButton
                   onClick={handleRevealAll}
-                  className="flex cursor-pointer items-center gap-1.5 rounded-full bg-gradient-to-r from-[#a66746] to-[#cc8563] px-5 py-2 text-xs font-bold tracking-[0.16em] text-amber-50 uppercase shadow-md transition hover:-translate-y-0.5"
-                  style={{ fontFamily: 'var(--font-serif-caps)' }}
+                  className="cursor-pointer rounded-full bg-gradient-to-r from-[#a66746] to-[#cc8563] px-5 py-2 text-xs font-bold tracking-[0.16em] text-amber-50 uppercase shadow-md"
+                  style={{ fontFamily: asciiMode ? 'var(--font-cute)' : 'var(--font-serif-caps)' }}
                 >
                   {asciiMode ? <span className="font-mono">[o]</span> : <Eye className="h-3.5 w-3.5" />}
                   <span>Reveal All</span>
-                </button>
+                </MagneticButton>
               )}
 
-              <button
+              <MagneticButton
                 onClick={handleReset}
-                className={`flex cursor-pointer items-center gap-1.5 rounded-full border px-5 py-2 text-xs font-semibold transition hover:-translate-y-0.5 ${
+                className={`cursor-pointer rounded-full border px-5 py-2 text-xs font-semibold ${
                   theme === 'moonlit'
                     ? 'border-purple-200/25 bg-white/10 text-purple-100'
                     : 'border-amber-900/20 bg-white/80 text-[#5c3e2c]'
@@ -298,11 +309,12 @@ export function SpreadView({
               >
                 {asciiMode ? <span className="font-mono">[&lt;]</span> : <RefreshCw className="h-3.5 w-3.5" />}
                 <span>New Spread</span>
-              </button>
+              </MagneticButton>
             </div>
           </motion.div>
         )}
       </AnimatePresence>
+      </TileWindow>
     </section>
   );
 }

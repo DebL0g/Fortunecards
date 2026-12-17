@@ -1,8 +1,9 @@
-import { memo, useCallback } from 'react';
-import { motion, useMotionValue, useSpring } from 'framer-motion';
+import { memo } from 'react';
+import { motion } from 'framer-motion';
 import { MOOD_META } from '../data/oracleData';
 import type { OracleCard, ThemeMode } from '../types/oracle';
 import { AsciiCardGraphic } from './AsciiCardGraphic';
+import { VelocityTilt } from './motion/TactilePrimitives';
 
 interface OracleCardViewProps {
   card: OracleCard | null;
@@ -25,52 +26,27 @@ export const OracleCardView = memo(function OracleCardView({
   size = 'md',
   backLabel = 'Touch to draw',
 }: OracleCardViewProps) {
-  // Motion values update directly on the DOM/GPU with zero React re-renders
-  const rawRotateX = useMotionValue(0);
-  const rawRotateY = useMotionValue(0);
-  const rotateX = useSpring(rawRotateX, { stiffness: 220, damping: 22 });
-  const rotateY = useSpring(rawRotateY, { stiffness: 220, damping: 22 });
-
   const dimensions =
     size === 'md'
       ? 'w-[218px] h-[326px] sm:w-[232px] sm:h-[348px]'
       : 'w-[164px] h-[246px] sm:w-[178px] sm:h-[268px]';
 
-  const handleMouseMove = useCallback(
-    (e: React.MouseEvent<HTMLDivElement>) => {
-      if (shuffling) return;
-      const rect = e.currentTarget.getBoundingClientRect();
-      const px = (e.clientX - rect.left) / rect.width - 0.5;
-      const py = (e.clientY - rect.top) / rect.height - 0.5;
-      rawRotateX.set(-py * 12);
-      rawRotateY.set(px * 12);
-    },
-    [shuffling, rawRotateX, rawRotateY]
-  );
-
-  const handleMouseLeave = useCallback(() => {
-    rawRotateX.set(0);
-    rawRotateY.set(0);
-  }, [rawRotateX, rawRotateY]);
-
   const moodMeta = card ? MOOD_META[card.mood] : null;
 
   return (
     <div
-      className={`perspective-1200 relative select-none ${dimensions} ${onClick ? 'cursor-pointer' : ''}`}
-      onMouseMove={handleMouseMove}
-      onMouseLeave={handleMouseLeave}
+      className={`relative select-none ${dimensions} ${onClick ? 'cursor-pointer' : ''}`}
       onClick={onClick}
     >
-      <motion.div
-        style={{ rotateX, rotateY }}
-        animate={{
-          scale: shuffling ? [1, 0.94, 1.04, 1] : 1,
-          rotateZ: shuffling ? [0, -6, 6, -3, 0] : 0,
-        }}
-        transition={shuffling ? { duration: 0.65, ease: 'easeInOut' } : { duration: 0.25 }}
-        className="preserve-3d h-full w-full will-change-transform"
-      >
+      <VelocityTilt disabled={shuffling} maxTilt={16} className="h-full w-full">
+        <motion.div
+          animate={{
+            scale: shuffling ? [1, 0.94, 1.04, 1] : 1,
+            rotateZ: shuffling ? [0, -6, 6, -3, 0] : 0,
+          }}
+          transition={shuffling ? { duration: 0.65, ease: 'easeInOut' } : { duration: 0.25 }}
+          className="preserve-3d h-full w-full will-change-transform"
+        >
         <motion.div
           animate={{ rotateY: flipped ? 180 : 0 }}
           transition={{ duration: 0.75, ease: [0.32, 0.72, 0, 1] }}
@@ -255,6 +231,7 @@ export const OracleCardView = memo(function OracleCardView({
           </div>
         </motion.div>
       </motion.div>
+      </VelocityTilt>
     </div>
   );
 });

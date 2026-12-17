@@ -5,6 +5,8 @@ import { CARDS, FORTUNES, MOOD_META } from '../data/oracleData';
 import type { Mood, OracleCard, ThemeMode } from '../types/oracle';
 import { playSoftPop } from '../utils/sound';
 import { AsciiCardGraphic } from './AsciiCardGraphic';
+import { TapPillGlide, type PillOption } from './motion/TactilePrimitives';
+import { TileWindow } from './TileWindow';
 
 interface GalleryViewProps {
   theme: ThemeMode;
@@ -23,8 +25,39 @@ export function GalleryView({ theme, asciiMode, soundEnabled, discoveredIds }: G
 
   const progress = Math.round((discoveredIds.length / CARDS.length) * 100);
 
+  const filterOptions: PillOption<Mood | 'all'>[] = (['all', 'good', 'neutral', 'bad', 'funny'] as const).map(
+    (m) => ({
+      id: m,
+      label: m === 'all' ? 'All' : MOOD_META[m].shortLabel,
+      prefix: (
+        <span>
+          {m === 'all'
+            ? asciiMode
+              ? '[~]'
+              : '🌊'
+            : asciiMode
+              ? `[${m === 'good' ? '*' : m === 'neutral' ? 'c' : m === 'bad' ? '@' : ':3'}]`
+              : MOOD_META[m].icon}
+        </span>
+      ),
+    })
+  );
+
+  const pillClass = asciiMode
+    ? 'bg-[#39c5bb]/25 ring-1 ring-[#39c5bb]/60'
+    : theme === 'moonlit'
+      ? 'bg-amber-200/20 ring-1 ring-amber-200/45'
+      : 'bg-amber-100/95 ring-1 ring-amber-500/45';
+
   return (
-    <section className="mx-auto flex w-full max-w-5xl flex-1 flex-col px-4 pb-12 pt-5">
+    <section className="mx-auto flex w-full max-w-6xl flex-1 flex-col px-3 pb-10 pt-3 sm:px-5 sm:pt-4">
+      <TileWindow
+        title="~/oracle/grimoire.db"
+        badge={`${discoveredIds.length}/${CARDS.length} (${progress}%)`}
+        theme={theme}
+        asciiMode={asciiMode}
+        bodyClassName="p-5 sm:p-6"
+      >
       {/* Header + Progress */}
       <div className="mb-6 flex flex-col items-center text-center">
         <h2
@@ -55,34 +88,21 @@ export function GalleryView({ theme, asciiMode, soundEnabled, discoveredIds }: G
           </div>
         </div>
 
-        {/* Filters + Peek toggle */}
+        {/* Tap-Pill-Glide Filters + Peek toggle */}
         <div className="mt-4 flex flex-wrap items-center justify-center gap-2">
-          {(['all', 'good', 'neutral', 'bad', 'funny'] as const).map((m) => (
-            <button
-              key={m}
-              onClick={() => {
-                setFilter(m);
-                playSoftPop(soundEnabled);
-              }}
-              className={`cursor-pointer rounded-full border px-3 py-1 text-[11px] font-semibold transition ${
-                filter === m
-                  ? theme === 'moonlit'
-                    ? 'border-amber-200/45 bg-amber-200/20 text-amber-100'
-                    : 'border-amber-500/45 bg-amber-100 text-amber-950'
-                  : theme === 'moonlit'
-                    ? 'border-purple-200/15 bg-white/5 text-purple-200/75 hover:bg-white/10'
-                    : 'border-amber-900/10 bg-white/60 text-[#7a5c49] hover:bg-white'
-              }`}
-            >
-              {m === 'all'
-                ? asciiMode
-                  ? '[~] All'
-                  : '🌊 All'
-                : asciiMode
-                  ? `[${m === 'good' ? '*' : m === 'neutral' ? 'c' : m === 'bad' ? '@' : ':3'}] ${MOOD_META[m].shortLabel}`
-                  : `${MOOD_META[m].icon} ${MOOD_META[m].shortLabel}`}
-            </button>
-          ))}
+          <TapPillGlide
+            options={filterOptions}
+            value={filter}
+            onChange={(m) => {
+              setFilter(m);
+              playSoftPop(soundEnabled);
+            }}
+            layoutId="galleryFilterPill"
+            pillClassName={pillClass}
+            activeTextClass={theme === 'moonlit' ? 'font-bold text-amber-100' : 'font-bold text-amber-950'}
+            inactiveTextClass="font-medium opacity-70 hover:opacity-100"
+            compact
+          />
 
           <button
             onClick={() => {
@@ -291,6 +311,7 @@ export function GalleryView({ theme, asciiMode, soundEnabled, discoveredIds }: G
           </motion.div>
         )}
       </AnimatePresence>
+      </TileWindow>
     </section>
   );
 }

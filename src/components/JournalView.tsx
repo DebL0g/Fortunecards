@@ -4,6 +4,8 @@ import { BookHeart, Copy, Sparkles, Trash2 } from 'lucide-react';
 import { MOOD_META } from '../data/oracleData';
 import type { ReadingEntry, ThemeMode } from '../types/oracle';
 import { playSoftPop } from '../utils/sound';
+import { MagneticButton } from './motion/TactilePrimitives';
+import { TileWindow } from './TileWindow';
 
 interface JournalViewProps {
   theme: ThemeMode;
@@ -40,7 +42,15 @@ export function JournalView({
   };
 
   return (
-    <section className="mx-auto flex w-full max-w-4xl flex-1 flex-col px-4 pb-12 pt-5">
+    <section className="mx-auto flex w-full max-w-6xl flex-1 flex-col px-3 pb-10 pt-3 sm:px-5 sm:pt-4">
+      <TileWindow
+        title="~/oracle/journal.log"
+        badge={`${entries.length} SAVED`}
+        theme={theme}
+        asciiMode={asciiMode}
+        className="flex-1"
+        bodyClassName="p-5 sm:p-6"
+      >
       <div className="mb-6 flex flex-wrap items-center justify-between gap-3">
         <div>
           <h2
@@ -106,14 +116,14 @@ export function JournalView({
           <p className="mb-6 text-xs leading-relaxed" style={{ color: 'var(--text-muted)' }}>
             Draw a fortune card and click <strong>Save</strong> to tuck your favorite readings safely into your journal.
           </p>
-          <button
+          <MagneticButton
             onClick={onGoDraw}
-            className="flex cursor-pointer items-center gap-2 rounded-full bg-gradient-to-r from-[#a66746] to-[#cc8563] px-5 py-2.5 text-xs font-bold tracking-[0.16em] text-amber-50 uppercase shadow-md transition hover:-translate-y-0.5"
-            style={{ fontFamily: 'var(--font-serif-caps)' }}
+            className="cursor-pointer rounded-full bg-gradient-to-r from-[#a66746] to-[#cc8563] px-5 py-2.5 text-xs font-bold tracking-[0.16em] text-amber-50 uppercase shadow-md"
+            style={{ fontFamily: asciiMode ? 'var(--font-cute)' : 'var(--font-serif-caps)' }}
           >
             {asciiMode ? <span className="font-mono">[*]</span> : <Sparkles className="h-3.5 w-3.5" />}
             <span>Draw a Card</span>
-          </button>
+          </MagneticButton>
         </motion.div>
       ) : (
         <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
@@ -211,6 +221,7 @@ export function JournalView({
           </AnimatePresence>
         </div>
       )}
+      </TileWindow>
     </section>
   );
 }

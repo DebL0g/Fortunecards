@@ -244,6 +244,67 @@ body {
   );
 }
 
+/* Hyprland active tile hover border */
+.hypr-tile:hover {
+  border-color: rgba(212, 162, 89, 0.58);
+}
+.theme-moonlit .hypr-tile:hover {
+  border-color: rgba(196, 167, 231, 0.52);
+}
+.mode-ascii .hypr-tile:hover {
+  border-color: rgba(57, 197, 187, 0.72);
+}
+
+/* Skeleton Handoff shimmer bar (pure GPU transform) */
+.skeleton-bar {
+  position: relative;
+  overflow: hidden;
+  background: rgba(160, 125, 98, 0.14);
+}
+.theme-moonlit .skeleton-bar {
+  background: rgba(215, 195, 245, 0.12);
+}
+.skeleton-bar::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(
+    90deg,
+    transparent 0%,
+    rgba(255, 255, 255, 0.42) 50%,
+    transparent 100%
+  );
+  transform: translate3d(-100%, 0, 0);
+  animation: skeletonSweep 1.15s ease-in-out infinite;
+}
+.theme-moonlit .skeleton-bar::after {
+  background: linear-gradient(
+    90deg,
+    transparent 0%,
+    rgba(196, 167, 231, 0.25) 50%,
+    transparent 100%
+  );
+}
+@keyframes skeletonSweep {
+  to {
+    transform: translate3d(100%, 0, 0);
+  }
+}
+
+/* Waybar mini cava bars */
+@keyframes cavaBounce {
+  0%, 100% {
+    transform: scaleY(0.35);
+  }
+  50% {
+    transform: scaleY(1);
+  }
+}
+.cava-bar {
+  transform-origin: bottom;
+  animation: cavaBounce var(--cava-dur, 1.1s) ease-in-out var(--cava-delay, 0s) infinite;
+}
+
 /* Custom cute scrollbar */
 ::-webkit-scrollbar {
   width: 8px;

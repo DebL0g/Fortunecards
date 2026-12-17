@@ -38,6 +38,50 @@ export function App() {
     }
   }, [asciiMode]);
 
+  // Hyprland-style keyboard shortcuts (1-4 workspaces, A ascii, T theme, M mute)
+  useEffect(() => {
+    const onKeyDown = (e: KeyboardEvent) => {
+      const target = e.target as HTMLElement | null;
+      if (
+        target &&
+        (target.tagName === 'INPUT' || target.tagName === 'TEXTAREA' || target.isContentEditable)
+      ) {
+        return;
+      }
+      if (e.metaKey || e.ctrlKey || e.altKey) return;
+
+      const key = e.key.toLowerCase();
+      if (key === '1') {
+        playSoftPop(soundEnabled);
+        setActiveTab('draw');
+      } else if (key === '2') {
+        playSoftPop(soundEnabled);
+        setActiveTab('spread');
+      } else if (key === '3') {
+        playSoftPop(soundEnabled);
+        setActiveTab('gallery');
+      } else if (key === '4') {
+        playSoftPop(soundEnabled);
+        setActiveTab('journal');
+      } else if (key === 'a') {
+        playSoftPop(soundEnabled);
+        setAsciiMode((prev) => {
+          const next = !prev;
+          setToast(next ? 'ASCII Art Mode ON [>_]' : 'Watercolor Mode ON');
+          return next;
+        });
+      } else if (key === 't') {
+        playSoftPop(soundEnabled);
+        setTheme((prev) => (prev === 'sunlit' ? 'moonlit' : 'sunlit'));
+      } else if (key === 'm') {
+        setSoundEnabled((prev) => !prev);
+      }
+    };
+
+    window.addEventListener('keydown', onKeyDown);
+    return () => window.removeEventListener('keydown', onKeyDown);
+  }, [soundEnabled, setAsciiMode, setTheme, setSoundEnabled]);
+
   const showToast = (msg: string) => {
     setToast(msg);
   };
