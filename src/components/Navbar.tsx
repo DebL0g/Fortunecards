@@ -236,7 +236,7 @@ export function Navbar({
             ))}
           </div>
           <span className="text-[10px] opacity-65">
-            {asciiMode ? 'ASCII' : theme === 'moonlit' ? 'MOONLIT' : 'SUNLIT'}
+            {asciiMode ? 'ASCII' : theme === 'moonlit' ? 'DUSK' : 'SUNLIT'}
           </span>
         </div>
 

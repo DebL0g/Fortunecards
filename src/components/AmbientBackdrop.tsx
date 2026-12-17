@@ -42,9 +42,15 @@ export const AmbientBackdrop = memo(function AmbientBackdrop({
             className="bg-art-right fixed bottom-0 right-0 h-screen w-auto max-w-none select-none object-cover"
           />
 
-          {/* Soft twilight tint for Moonlit mode */}
+          {/* Soft twilight dusk gradient tint for Dusk mode */}
           {theme === 'moonlit' && (
-            <div className="fixed inset-0 bg-indigo-950/45 transition-opacity duration-500" />
+            <div
+              className="fixed inset-0 transition-opacity duration-500"
+              style={{
+                background:
+                  'linear-gradient(180deg, rgba(46, 28, 44, 0.52) 0%, rgba(68, 38, 46, 0.42) 52%, rgba(38, 24, 34, 0.58) 100%)',
+              }}
+            />
           )}
 
           {/* Unifying watercolor vignette */}

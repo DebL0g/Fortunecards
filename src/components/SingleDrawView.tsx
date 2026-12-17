@@ -271,10 +271,23 @@ export function SingleDrawView({
                   ? '~* let the water tell you something true *~'
                   : 'let the water tell you something true'}
               </h1>
-              <span className="hidden font-mono text-[10px] opacity-50 sm:inline">
-                {asciiMode ? '(o_o)' : '✦ 24 cards'}
+              <span className="hidden font-mono text-[10px] opacity-60 sm:inline">
+                {asciiMode ? '\\(|)/ lotus pond' : '🪷 24 cards'}
               </span>
             </div>
+
+            {asciiMode && (
+              <pre
+                className={`overflow-x-auto rounded-lg border border-dashed px-3 py-1.5 text-center font-mono text-[9px] leading-[1.15] ${
+                  theme === 'moonlit'
+                    ? 'border-amber-200/30 bg-black/20 text-amber-200/85'
+                    : 'border-[#223699]/25 bg-white/60 text-[#223699]/80'
+                }`}
+                aria-hidden="true"
+              >
+                {`   .  *  \\(|)/  ~  STILL WATER TEMPLE SHRINE  ~  \\(|)/  *  .\n  ~~~~~~ (====) ~~~~~ ><(((º> ~~~~~ (====) ~~~~~~`}
+              </pre>
+            )}
 
             {/* Terminal-styled intention prompt */}
             <div

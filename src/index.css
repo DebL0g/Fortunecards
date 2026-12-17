@@ -31,16 +31,16 @@
 }
 
 .theme-moonlit {
-  --bg-canvas: #171626;
-  --bg-glass: rgba(31, 29, 51, 0.86);
-  --bg-glass-strong: rgba(36, 34, 60, 0.93);
-  --border-glass: rgba(215, 185, 245, 0.22);
-  --text-primary: #f7efe6;
-  --text-secondary: #d5c8e3;
-  --text-muted: #a699be;
-  --vignette-mid: rgba(23, 22, 38, 0.58);
-  --vignette-edge: rgba(19, 18, 32, 0.95);
-  --art-opacity: 0.28;
+  --bg-canvas: #251c24;
+  --bg-glass: rgba(44, 33, 42, 0.88);
+  --bg-glass-strong: rgba(50, 37, 47, 0.94);
+  --border-glass: rgba(236, 184, 140, 0.3);
+  --text-primary: #fbf0e4;
+  --text-secondary: #e4ccb8;
+  --text-muted: #bfa392;
+  --vignette-mid: rgba(42, 28, 36, 0.48);
+  --vignette-edge: rgba(29, 20, 27, 0.92);
+  --art-opacity: 0.34;
 }
 
 html,
@@ -90,11 +90,11 @@ body {
 }
 
 .theme-moonlit .oracle-glass {
-  background: rgba(27, 25, 45, 0.9);
-  border: 1.5px solid rgba(196, 167, 231, 0.28);
+  background: rgba(46, 34, 43, 0.9);
+  border: 1.5px solid rgba(236, 184, 140, 0.3);
   box-shadow:
-    3px 3px 0px rgba(7, 6, 18, 0.55),
-    inset 0 1px 0 rgba(255, 240, 255, 0.08);
+    3px 3px 0px rgba(18, 11, 16, 0.52),
+    inset 0 1px 0 rgba(255, 226, 196, 0.1);
 }
 
 .oracle-glass-strong {
@@ -106,11 +106,11 @@ body {
 }
 
 .theme-moonlit .oracle-glass-strong {
-  background: rgba(31, 29, 52, 0.93);
-  border: 1.5px solid rgba(196, 167, 231, 0.32);
+  background: rgba(52, 38, 48, 0.93);
+  border: 1.5px solid rgba(236, 184, 140, 0.34);
   box-shadow:
-    4px 4px 0px rgba(6, 5, 16, 0.65),
-    inset 0 1px 0 rgba(255, 240, 255, 0.1);
+    4px 4px 0px rgba(18, 11, 16, 0.6),
+    inset 0 1px 0 rgba(255, 226, 196, 0.12);
 }
 
 /* 3D card helpers */
@@ -218,10 +218,10 @@ body {
 
 .mode-ascii.theme-moonlit .oracle-glass,
 .mode-ascii.theme-moonlit .oracle-glass-strong {
-  border-color: rgba(57, 197, 187, 0.42);
+  border-color: rgba(242, 185, 128, 0.45);
   box-shadow:
-    0 14px 40px -12px rgba(0, 0, 0, 0.65),
-    0 0 18px -6px rgba(57, 197, 187, 0.2);
+    4px 4px 0px rgba(16, 10, 14, 0.62),
+    0 0 18px -6px rgba(242, 185, 128, 0.22);
 }
 
 .ascii-scanlines {
@@ -249,10 +249,10 @@ body {
   border-color: rgba(212, 162, 89, 0.58);
 }
 .theme-moonlit .hypr-tile:hover {
-  border-color: rgba(196, 167, 231, 0.52);
+  border-color: rgba(242, 185, 128, 0.62);
 }
 .mode-ascii .hypr-tile:hover {
-  border-color: rgba(57, 197, 187, 0.72);
+  border-color: rgba(242, 185, 128, 0.72);
 }
 
 /* Skeleton Handoff shimmer bar (pure GPU transform) */

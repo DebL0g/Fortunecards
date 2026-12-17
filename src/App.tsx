@@ -11,7 +11,7 @@ import { SpreadView } from './components/SpreadView';
 import { CARDS } from './data/oracleData';
 import { useLocalStorage } from './hooks/useLocalStorage';
 import type { ActiveTab, ReadingEntry, ThemeMode } from './types/oracle';
-import { playSoftPop, playSparkleSound } from './utils/sound';
+import { playSoftPop, playSparkleSound, playTempleBell } from './utils/sound';
 
 export function App() {
   const [activeTab, setActiveTab] = useState<ActiveTab>('draw');
@@ -105,7 +105,17 @@ export function App() {
     const rx = window.innerWidth * (0.25 + Math.random() * 0.5);
     const ry = window.innerHeight * (0.25 + Math.random() * 0.5);
     window.dispatchEvent(new CustomEvent('oracle:ripple', { detail: { x: rx, y: ry } }));
-    setToast(asciiMode ? '[><>] tossed ripples into the pond' : '🫧 Tossed golden ripples for the koi');
+    setToast(asciiMode ? '[><>] tossed ripples into the lotus pond' : '🪷 Tossed gentle ripples for the koi');
+  };
+
+  const handleRingBell = () => {
+    playTempleBell(soundEnabled);
+    window.dispatchEvent(
+      new CustomEvent('oracle:ripple', {
+        detail: { x: window.innerWidth * 0.5, y: window.innerHeight * 0.5 },
+      })
+    );
+    setToast(asciiMode ? '[(o)] singing bowl resonates across the water...' : '🔔 A calm resonance ripples across the pond');
   };
 
   const handleSaveEntry = (entry: ReadingEntry) => {
@@ -241,6 +251,7 @@ export function App() {
         asciiMode={asciiMode}
         drawCount={drawCount}
         onFeedKoi={handleFeedKoi}
+        onRingBell={handleRingBell}
       />
 
       {/* Cute floating toast notification */}

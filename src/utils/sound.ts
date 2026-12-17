@@ -62,3 +62,12 @@ export function playSoftPop(enabled: boolean) {
   if (!enabled) return;
   playTone(587.33, 0.16, 0, 0.028, 'sine');
 }
+
+export function playTempleBell(enabled: boolean) {
+  if (!enabled) return;
+  // Warm Tibetan singing bowl / temple bell harmonic overtones
+  playTone(220, 2.6, 0, 0.055, 'sine');
+  playTone(440.8, 2.1, 0.01, 0.026, 'sine');
+  playTone(659.25, 1.5, 0.02, 0.015, 'triangle');
+  playTone(882, 1.1, 0.03, 0.01, 'sine');
+}

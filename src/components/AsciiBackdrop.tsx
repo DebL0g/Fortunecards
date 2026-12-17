@@ -127,12 +127,12 @@ export const AsciiBackdrop = memo(function AsciiBackdrop({ theme }: AsciiBackdro
           if (ch === ' ') continue;
 
           if (theme === 'moonlit') {
-            // Dreamy Miku-teal left / soft lavender-rose right halftone
+            // Warm twilight temple-dusk amber-gold left / lotus-rose dusk right
             const alpha = Math.min(0.88, 0.22 + effective * 0.72);
             if (nx < 0.5) {
-              ctx.fillStyle = `rgba(88, 224, 214, ${alpha.toFixed(2)})`;
+              ctx.fillStyle = `rgba(244, 192, 132, ${alpha.toFixed(2)})`;
             } else {
-              ctx.fillStyle = `rgba(218, 178, 255, ${alpha.toFixed(2)})`;
+              ctx.fillStyle = `rgba(236, 166, 182, ${alpha.toFixed(2)})`;
             }
           } else {
             // Crisp cobalt-ink / charcoal halftone print on paper (just like ASCII posters)
