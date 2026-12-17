@@ -1,0 +1,76 @@
+import { CARDS, FORTUNES } from '../data/oracleData';
+import type { Fortune, Mood, OracleCard } from '../types/oracle';
+
+export interface IntentReading {
+  card: OracleCard;
+  fortune: Fortune;
+  resonanceNote: string;
+}
+
+interface ThemeRule {
+  keywords: string[];
+  cardIds: string[];
+  note: string;
+}
+
+const THEME_RULES: ThemeRule[] = [
+  {
+    keywords: ['tired', 'exhausted', 'sleep', 'nap', 'rest', 'burnout', 'burnt', 'lazy', 'overwhelmed', 'stress', 'stressed', 'anxious', 'anxiety', 'panic'],
+    cardIds: ['sleepy-dragon', 'still-water', 'overfull-cup', 'drifting-cloud', 'fallen-leaf'],
+    note: 'The pond senses heaviness in your shoulders — this current invites gentle rest.',
+  },
+  {
+    keywords: ['love', 'crush', 'heart', 'miss', 'friend', 'relationship', 'lonely', 'alone', 'kind', 'family', 'care'],
+    cardIds: ['lotus-root', 'crane', 'drifting-petal', 'empty-bowl', 'still-water'],
+    note: 'The water answers matters of the heart with softness and metta (loving-kindness).',
+  },
+  {
+    keywords: ['lost', 'confused', 'stuck', 'unsure', 'decision', 'choose', 'choice', 'path', 'direction', 'future', 'career', 'job', 'school', 'exam', 'study'],
+    cardIds: ['lantern', 'shrouded-path', 'tangled-thread', 'ink-moon', 'river-stone'],
+    note: 'When the path feels foggy, the lantern lights only the next steady step.',
+  },
+  {
+    keywords: ['luck', 'lucky', 'good', 'hope', 'dream', 'wish', 'happy', 'joy', 'money', 'success', 'win', 'new', 'start', 'begin'],
+    cardIds: ['golden-fish', 'painted-sky', 'hidden-star', 'rising-kite', 'paper-boat'],
+    note: 'A bright current rises to meet your wish.',
+  },
+  {
+    keywords: ['sad', 'hurt', 'pain', 'cry', 'broken', 'fail', 'failed', 'mistake', 'regret', 'let go', 'forgive', 'heal', 'healing', 'grief'],
+    cardIds: ['cracked-vessel', 'fallen-leaf', 'lotus-root', 'drifting-petal', 'river-stone'],
+    note: 'Like kintsugi and the lotus, what aches is already becoming part of your strength.',
+  },
+  {
+    keywords: ['funny', 'bored', 'snack', 'food', 'eat', 'chaos', 'weird', 'procrastinate', 'coffee', 'tea', 'matcha', 'frog'],
+    cardIds: ['confused-frog', 'runaway-cart', 'lost-sandal', 'bubble-koi', 'overfull-cup'],
+    note: 'The koi splashed playfully at your question.',
+  },
+];
+
+export function matchIntentionToReading(
+  rawText: string,
+  moodFilter: Mood | 'all'
+): IntentReading {
+  const text = rawText.trim().toLowerCase();
+  const eligible = moodFilter === 'all' ? CARDS : CARDS.filter((c) => c.mood === moodFilter);
+
+  for (const rule of THEME_RULES) {
+    if (rule.keywords.some((kw) => text.includes(kw))) {
+      const matchingCards = eligible.filter((c) => rule.cardIds.includes(c.id));
+      const pool = matchingCards.length > 0 ? matchingCards : eligible;
+      const card = pool[Math.floor(Math.random() * pool.length)];
+      const fPool = FORTUNES[card.mood];
+      const fortune = fPool[Math.floor(Math.random() * fPool.length)];
+      return { card, fortune, resonanceNote: rule.note };
+    }
+  }
+
+  // Open-ended question: pick a fresh card from the active current
+  const card = eligible[Math.floor(Math.random() * eligible.length)];
+  const fPool = FORTUNES[card.mood];
+  const fortune = fPool[Math.floor(Math.random() * fPool.length)];
+  return {
+    card,
+    fortune,
+    resonanceNote: 'The water listened quietly and surfaced this card for your question.',
+  };
+}

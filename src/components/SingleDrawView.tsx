@@ -14,7 +14,14 @@ import {
 import { CARDS, FORTUNES, MOOD_META } from '../data/oracleData';
 import type { Fortune, Mood, OracleCard, ReadingEntry, ThemeMode } from '../types/oracle';
 import { getDailyReading } from '../utils/daily';
-import { playCardFlip, playShuffleChime, playSoftPop, playSparkleSound } from '../utils/sound';
+import { matchIntentionToReading } from '../utils/intentMatcher';
+import {
+  playCardFlip,
+  playShuffleChime,
+  playSoftPop,
+  playSparkleSound,
+  playTempleBell,
+} from '../utils/sound';
 import {
   MagneticButton,
   OriginAwareMenu,
@@ -57,6 +64,8 @@ export function SingleDrawView({
 
   const [currentCard, setCurrentCard] = useState<OracleCard | null>(null);
   const [currentFortune, setCurrentFortune] = useState<Fortune | null>(null);
+  const [resonanceNote, setResonanceNote] = useState<string | null>(null);
+  const [releasedWorry, setReleasedWorry] = useState<string | null>(null);
   const [isDaily, setIsDaily] = useState(false);
   const [dailyDateLabel, setDailyDateLabel] = useState('');
   const [flipped, setFlipped] = useState(false);
@@ -88,16 +97,30 @@ export function SingleDrawView({
     }, 680);
   };
 
-  const performDraw = (overrideMood?: Mood | 'all') => {
+  const performDraw = (overrideMood?: Mood | 'all', customQuestion?: string) => {
     if (shuffling) return;
     const activeMood = overrideMood ?? moodFilter;
-    const eligible =
-      activeMood === 'all' ? CARDS : CARDS.filter((c) => c.mood === activeMood);
-    const chosen = eligible[Math.floor(Math.random() * eligible.length)];
-    const pool = FORTUNES[chosen.mood];
-    const fortune = pool[Math.floor(Math.random() * pool.length)];
+    const query = (customQuestion ?? intention).trim();
+
+    let chosen: OracleCard;
+    let fortune: Fortune;
+    let note: string | null = null;
+
+    if (query) {
+      const matched = matchIntentionToReading(query, activeMood);
+      chosen = matched.card;
+      fortune = matched.fortune;
+      note = matched.resonanceNote;
+    } else {
+      const eligible =
+        activeMood === 'all' ? CARDS : CARDS.filter((c) => c.mood === activeMood);
+      chosen = eligible[Math.floor(Math.random() * eligible.length)];
+      const pool = FORTUNES[chosen.mood];
+      fortune = pool[Math.floor(Math.random() * pool.length)];
+    }
 
     setCurrentCard(chosen);
+    setResonanceNote(note);
     setIsDaily(false);
     setSavedCurrent(false);
     setCopied(false);
@@ -113,6 +136,61 @@ export function SingleDrawView({
     });
   };
 
+  const handleIntentSubmit = (e?: React.FormEvent) => {
+    if (e) e.preventDefault();
+    const raw = intention.trim();
+    if (!raw) {
+      performDraw();
+      return;
+    }
+
+    // Fun unixporn / shrine slash commands
+    const cmd = raw.toLowerCase();
+    if (cmd === '/bell') {
+      playTempleBell(soundEnabled);
+      window.dispatchEvent(new CustomEvent('oracle:ripple'));
+      setIntention('');
+      onToast('Singing bowl resonates across the pond');
+      return;
+    }
+    if (cmd === '/feed') {
+      playSparkleSound(soundEnabled);
+      window.dispatchEvent(new CustomEvent('oracle:ripple'));
+      setIntention('');
+      onToast('Tossed ripples for the koi');
+      return;
+    }
+    if (cmd === '/daily') {
+      setIntention('');
+      handleDailyDraw();
+      return;
+    }
+    if (cmd === '/shuffle') {
+      setIntention('');
+      handleShuffle();
+      return;
+    }
+    if (cmd === '/clear' || cmd === '/reset') {
+      setIntention('');
+      handleReset();
+      return;
+    }
+
+    // Ask the water: draw a card matched to the user's question/feeling
+    performDraw(undefined, raw);
+  };
+
+  const handleReleaseWorry = () => {
+    const raw = intention.trim();
+    if (!raw) return;
+    playTempleBell(soundEnabled);
+    window.dispatchEvent(new CustomEvent('oracle:ripple'));
+    setReleasedWorry(raw);
+    setIntention('');
+    onToast('Released into the pond — let it drift away');
+    window.setTimeout(() => setReleasedWorry(null), 3200);
+  };
+
   const handleDraw = () => {
     if (shuffling) return;
     if (flipped) {
@@ -126,6 +204,7 @@ export function SingleDrawView({
     if (shuffling) return;
     const { card, fortune, dateLabel } = getDailyReading();
     setCurrentCard(card);
+    setResonanceNote('Today’s steady current, shared by everyone who visits the pond today.');
     setIsDaily(true);
     setDailyDateLabel(dateLabel);
     setSavedCurrent(false);
@@ -289,16 +368,17 @@ export function SingleDrawView({
               </pre>
             )}
 
-            {/* Terminal-styled intention prompt */}
-            <div
-              className={`flex items-center gap-2 rounded-xl border px-3 py-2 transition focus-within:ring-2 focus-within:ring-amber-400/50 ${
+            {/* Interactive Ask-the-Water & Worry-Release form */}
+            <form
+              onSubmit={handleIntentSubmit}
+              className={`flex items-center gap-1.5 rounded-xl border px-3 py-1.5 transition focus-within:ring-2 focus-within:ring-amber-400/50 ${
                 theme === 'moonlit'
-                  ? 'border-purple-300/20 bg-black/20'
-                  : 'border-amber-900/15 bg-white/60'
+                  ? 'border-amber-200/20 bg-black/25'
+                  : 'border-amber-900/15 bg-white/75'
               }`}
             >
               <span className="font-mono text-xs font-bold opacity-75">
-                {asciiMode ? '>_ ' : '🫧'}
+                {asciiMode ? '>_ ' : '🪷'}
               </span>
               <input
                 type="text"
@@ -306,19 +386,48 @@ export function SingleDrawView({
                 onChange={(e) => setIntention(e.target.value)}
                 maxLength={120}
                 placeholder={INTENTION_PROMPTS[placeholderIdx]}
-                className="w-full bg-transparent text-xs font-medium outline-none placeholder:opacity-55 sm:text-sm"
+                className="w-full bg-transparent py-1 text-xs font-medium outline-none placeholder:opacity-55 sm:text-sm"
                 style={{ color: 'var(--text-primary)' }}
               />
-              {intention && (
+
+              {intention.trim() && (
                 <button
                   type="button"
-                  onClick={() => setIntention('')}
-                  className="cursor-pointer rounded-md px-1.5 py-0.5 font-mono text-[10px] opacity-60 hover:opacity-100"
+                  onClick={handleReleaseWorry}
+                  title="Dissolve this worry into the koi pond"
+                  className={`shrink-0 cursor-pointer rounded-lg border px-2 py-1 font-mono text-[10px] font-bold transition hover:brightness-105 ${
+                    theme === 'moonlit'
+                      ? 'border-rose-300/30 bg-rose-400/15 text-rose-200'
+                      : 'border-rose-400/35 bg-rose-50 text-rose-800'
+                  }`}
                 >
-                  clear
+                  {asciiMode ? '[~] Release' : 'Release'}
                 </button>
               )}
-            </div>
+
+              <button
+                type="submit"
+                title="Ask the water and draw a matched card (Enter)"
+                className="shrink-0 cursor-pointer rounded-lg bg-gradient-to-r from-[#a66746] to-[#cc8460] px-2.5 py-1 font-mono text-[10px] font-bold text-amber-50 shadow-sm transition hover:brightness-105 active:scale-95"
+              >
+                {asciiMode ? '[↵] Ask' : 'Ask ↵'}
+              </button>
+            </form>
+
+            {releasedWorry ? (
+              <motion.p
+                initial={{ opacity: 0, y: 4 }}
+                animate={{ opacity: 1, y: 0 }}
+                exit={{ opacity: 0 }}
+                className="font-mono text-[11px] italic opacity-80"
+              >
+                ~ “{releasedWorry}” drifted gently into the pond ~
+              </motion.p>
+            ) : (
+              <p className="font-mono text-[10px] opacity-55">
+                Press Enter to draw a question-matched card · click Release to let a worry go · try /bell, /feed, /daily
+              </p>
+            )}
 
             {/* Tap Pill Glide Mood Selector */}
             <div className="flex items-center justify-between gap-2">
@@ -430,8 +539,14 @@ export function SingleDrawView({
                   </p>
 
                   {intention.trim() && (
-                    <p className="mx-auto mb-3 inline-block rounded-full bg-amber-500/10 px-3 py-1 text-xs italic opacity-85">
+                    <p className="mx-auto mb-2 inline-block rounded-full bg-amber-500/10 px-3 py-1 text-xs italic opacity-85">
                       “{intention.trim()}”
+                    </p>
+                  )}
+
+                  {resonanceNote && (
+                    <p className="mx-auto mb-3 max-w-md font-mono text-[11px] opacity-75">
+                      {asciiMode ? `> ${resonanceNote}` : `🪷 ${resonanceNote}`}
                     </p>
                   )}
 
