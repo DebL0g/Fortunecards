@@ -23,7 +23,7 @@ Draw from **48 cards** paired with **120+ quotes** from ancient Buddhist, Nepale
 ### Warm Twilight Dusk
 ![Oracle Warm Twilight Dusk](screenshots/dusk-pond.png)
 
-### Ultra-High-Resolution ASCII Art Mode (Sunlit & Dusk)
+### ASCII Art Mode (Sunlit & Dusk)
 | Sunlit Cobalt Halftone ASCII | Twilight Temple-Dusk ASCII |
 | :---: | :---: |
 | ![Oracle ASCII Sunlit Mode](screenshots/ascii-sunlit.png) | ![Oracle ASCII Dusk Mode](screenshots/ascii-dusk.png) |
