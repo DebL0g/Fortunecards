@@ -164,9 +164,11 @@ export function Navbar({
   ];
 
   const pillClass = asciiMode
-    ? 'bg-[#39c5bb]/25 ring-1 ring-[#39c5bb]/60'
+    ? theme === 'moonlit'
+      ? 'bg-amber-300/20 ring-1 ring-amber-200/50'
+      : 'bg-[#223699]/12 ring-1 ring-[#223699]/40'
     : theme === 'moonlit'
-      ? 'bg-gradient-to-r from-purple-400/25 via-amber-300/20 to-rose-300/25 ring-1 ring-amber-200/35'
+      ? 'bg-gradient-to-r from-amber-300/20 via-rose-300/20 to-amber-200/20 ring-1 ring-amber-200/35'
       : 'bg-gradient-to-r from-amber-200/80 via-orange-100/85 to-rose-100/80 ring-1 ring-amber-400/40 shadow-sm';
 
   return (
@@ -246,6 +248,11 @@ export function Navbar({
             checked={asciiMode}
             onChange={onToggleAscii}
             label="ASCII"
+            activeColorClass={
+              theme === 'moonlit'
+                ? 'bg-amber-300/25 border-amber-200/60'
+                : 'bg-[#223699]/15 border-[#223699]/45'
+            }
             leftGlyph={asciiMode ? '>' : <Terminal className="h-2.5 w-2.5" />}
             rightGlyph="·"
             title="Toggle Full ASCII Art Mode (Shortcut: A)"
@@ -287,7 +294,9 @@ export function Navbar({
               <span
                 className={`flex h-6 items-center gap-1 rounded-full border px-2 font-mono text-[10px] font-bold transition hover:brightness-105 ${
                   asciiMode
-                    ? 'border-[#39c5bb]/60 bg-[#39c5bb]/20 text-[#223699] dark:text-[#6ef2e8]'
+                    ? theme === 'moonlit'
+                      ? 'border-amber-200/45 bg-amber-300/20 text-amber-100'
+                      : 'border-[#223699]/40 bg-[#223699]/10 text-[#223699]'
                     : theme === 'moonlit'
                       ? 'border-amber-200/30 bg-white/10 text-amber-100'
                       : 'border-amber-900/20 bg-amber-100/80 text-amber-950'

@@ -5,7 +5,7 @@ interface AsciiBackdropProps {
   theme: ThemeMode;
 }
 
-// High-detail halftone ASCII ramp from sparsest to densest
+// Ultra-fine density ramp from sparsest to densest for high-res halftone detail
 const RAMP_LIGHT_BG = ' .`\'^",:;Il!i><~+_-?][}{1)(|/tfjrxnuvczXYUJCLQ0OZmwqpdbkhao*#MW&8%B@$';
 const RAMP_DARK_BG = ' .,:;-~=+*!?#$%8&W@';
 
@@ -50,29 +50,25 @@ export const AsciiBackdrop = memo(function AsciiBackdrop({ theme }: AsciiBackdro
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
       ctx.clearRect(0, 0, vw, vh);
 
-      // Tiny razor-sharp character cell size for INSANE high-resolution ASCII art
-      const cellW = vw >= 1280 ? 5.5 : 6.2;
-      const cellH = vw >= 1280 ? 7.5 : 8.5;
-      const fontSize = vw >= 1280 ? 7.5 : 8.5;
+      // Ultra-high-resolution ASCII halftone cell grid (~45,000+ characters at 1440px)
+      const cellW = vw >= 1280 ? 4.0 : 4.8;
+      const cellH = vw >= 1280 ? 5.4 : 6.4;
+      const fontSize = vw >= 1280 ? 5.6 : 6.5;
 
       const cols = Math.ceil(vw / cellW);
       const rows = Math.ceil(vh / cellH);
 
-      // Offscreen pixel sampler at exact ASCII grid resolution
       const off = document.createElement('canvas');
       off.width = cols;
       off.height = rows;
       const offCtx = off.getContext('2d', { willReadFrequently: true });
       if (!offCtx) return;
 
-      // Fill background neutral so uncovered middle stays empty
       offCtx.fillStyle = theme === 'moonlit' ? '#000000' : '#ffffff';
       offCtx.fillRect(0, 0, cols, rows);
 
-      // Draw left & right artworks onto the offscreen grid
       for (const { img, side } of imagesRef.current) {
         const aspect = img.naturalWidth / img.naturalHeight;
-        // Scale to full viewport height in grid coordinates (adjust for char aspect ratio)
         const drawH = rows;
         const drawW = drawH * aspect * (cellH / cellW);
 
@@ -94,14 +90,14 @@ export const AsciiBackdrop = memo(function AsciiBackdrop({ theme }: AsciiBackdro
       for (let y = 0; y < rows; y++) {
         const py = y * cellH;
         for (let x = 0; x < cols; x++) {
-          const nx = x / cols; // 0..1 across screen
+          const nx = x / cols;
 
-          // Smooth fade toward the center so UI remains crystal clear while sides are massive full-res ASCII
+          // Smooth fade toward the center so panels stay crisp while both sides are massive full-res ASCII
           let edgeMask = 0;
-          if (nx < 0.44) {
-            edgeMask = Math.min(1, Math.max(0, (0.44 - nx) / 0.24));
-          } else if (nx > 0.56) {
-            edgeMask = Math.min(1, Math.max(0, (nx - 0.56) / 0.24));
+          if (nx < 0.45) {
+            edgeMask = Math.min(1, Math.max(0, (0.45 - nx) / 0.23));
+          } else if (nx > 0.55) {
+            edgeMask = Math.min(1, Math.max(0, (nx - 0.55) / 0.23));
           }
           if (edgeMask <= 0.03) continue;
 
@@ -110,37 +106,33 @@ export const AsciiBackdrop = memo(function AsciiBackdrop({ theme }: AsciiBackdro
           const g = pixels[idx + 1];
           const b = pixels[idx + 2];
 
-          // Perceptual luminance
+          // Perceptual luminance + gentle S-curve sharpening for crisp eyes, hair & goldfish fins
           const lum = (0.299 * r + 0.587 * g + 0.114 * b) / 255;
-
-          // Boost contrast slightly so linework, eyes, goldfish & clouds pop cleanly
-          const contrasted = Math.min(1, Math.max(0, (lum - 0.5) * 1.38 + 0.5));
-
-          // Darkness on light paper vs brightness on dark terminal
-          const intensity = theme === 'moonlit' ? contrasted : 1 - contrasted;
+          const contrasted = Math.min(1, Math.max(0, (lum - 0.5) * 1.48 + 0.5));
+          const intensity = theme === 'moonlit' ? Math.pow(contrasted, 0.92) : 1 - contrasted;
           const effective = intensity * edgeMask;
 
-          if (effective < 0.06) continue;
+          if (effective < 0.055) continue;
 
           const charIndex = Math.min(rampLen, Math.floor(effective * rampLen));
           const ch = ramp[charIndex];
           if (ch === ' ') continue;
 
           if (theme === 'moonlit') {
-            // Warm twilight temple-dusk amber-gold left / lotus-rose dusk right
-            const alpha = Math.min(0.88, 0.22 + effective * 0.72);
+            // Warm twilight temple-dusk amber-gold left / lotus-rose right
+            const alpha = Math.min(0.9, 0.24 + effective * 0.72);
             if (nx < 0.5) {
-              ctx.fillStyle = `rgba(244, 192, 132, ${alpha.toFixed(2)})`;
+              ctx.fillStyle = `rgba(246, 198, 138, ${alpha.toFixed(2)})`;
             } else {
-              ctx.fillStyle = `rgba(236, 166, 182, ${alpha.toFixed(2)})`;
+              ctx.fillStyle = `rgba(240, 174, 188, ${alpha.toFixed(2)})`;
             }
           } else {
-            // Crisp cobalt-ink / charcoal halftone print on paper (just like ASCII posters)
-            const alpha = Math.min(0.82, 0.16 + effective * 0.74);
+            // Crisp cobalt-indigo & charcoal-ink halftone print on warm paper
+            const alpha = Math.min(0.86, 0.18 + effective * 0.74);
             if (nx < 0.5) {
-              ctx.fillStyle = `rgba(42, 68, 168, ${alpha.toFixed(2)})`;
+              ctx.fillStyle = `rgba(38, 62, 162, ${alpha.toFixed(2)})`;
             } else {
-              ctx.fillStyle = `rgba(54, 38, 32, ${alpha.toFixed(2)})`;
+              ctx.fillStyle = `rgba(52, 36, 30, ${alpha.toFixed(2)})`;
             }
           }
 

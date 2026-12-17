@@ -167,8 +167,8 @@ export const OracleCardView = memo(function OracleCardView({
                   <div
                     className={`rounded-xl border border-dashed px-2 py-1.5 ${
                       theme === 'moonlit'
-                        ? 'border-[#39c5bb]/40 bg-indigo-950/60'
-                        : 'border-[#223699]/25 bg-white/80'
+                        ? 'border-amber-200/40 bg-black/25'
+                        : 'border-[#223699]/25 bg-white/85'
                     }`}
                   >
                     <AsciiCardGraphic

@@ -302,7 +302,9 @@ export function SingleDrawView({
   ];
 
   const pillClass = asciiMode
-    ? 'bg-[#39c5bb]/25 ring-1 ring-[#39c5bb]/60'
+    ? theme === 'moonlit'
+      ? 'bg-amber-300/20 ring-1 ring-amber-200/50'
+      : 'bg-[#223699]/12 ring-1 ring-[#223699]/40'
     : theme === 'moonlit'
       ? 'bg-amber-200/20 ring-1 ring-amber-200/45'
       : 'bg-amber-100/95 ring-1 ring-amber-500/40 shadow-sm';
@@ -340,7 +342,9 @@ export function SingleDrawView({
           >
             <div className="flex items-center justify-between gap-2">
               <h1
-                className="text-lg italic tracking-wide sm:text-xl"
+                className={`${
+                  asciiMode ? 'text-sm sm:text-base' : 'text-lg sm:text-xl'
+                } italic tracking-wide`}
                 style={{
                   fontFamily: asciiMode ? 'var(--font-cute)' : 'var(--font-serif-display)',
                   color: 'var(--text-primary)',
@@ -350,7 +354,7 @@ export function SingleDrawView({
                   ? '~* let the water tell you something true *~'
                   : 'let the water tell you something true'}
               </h1>
-              <span className="hidden font-mono text-[10px] opacity-60 sm:inline">
+              <span className="hidden shrink-0 whitespace-nowrap font-mono text-[10px] opacity-60 sm:inline">
                 {asciiMode ? `\\(|)/ ${CARDS.length} cards` : `🪷 ${CARDS.length} cards`}
               </span>
             </div>
@@ -517,7 +521,9 @@ export function SingleDrawView({
                       }`}
                       style={{ fontFamily: asciiMode ? 'var(--font-cute)' : 'var(--font-serif-caps)' }}
                     >
-                      {MOOD_META[currentCard.mood].label}
+                      {asciiMode
+                        ? `[${currentCard.mood === 'good' ? '*' : currentCard.mood === 'neutral' ? 'c' : currentCard.mood === 'bad' ? '@' : ':3'}] ${MOOD_META[currentCard.mood].shortLabel}`
+                        : MOOD_META[currentCard.mood].label}
                     </span>
 
                     {isDaily && (

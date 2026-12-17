@@ -54,9 +54,11 @@ export function TileWindow({
           <span
             className={`rounded-full px-2 py-0.5 font-mono text-[9px] font-bold uppercase ${
               asciiMode
-                ? 'bg-[#39c5bb]/20 text-[#223699] dark:text-[#6ef2e8]'
+                ? theme === 'moonlit'
+                  ? 'bg-amber-300/20 text-amber-200'
+                  : 'bg-[#223699]/12 text-[#223699]'
                 : theme === 'moonlit'
-                  ? 'bg-purple-300/15 text-amber-200'
+                  ? 'bg-amber-200/15 text-amber-200'
                   : 'bg-amber-900/10 text-amber-900'
             }`}
           >

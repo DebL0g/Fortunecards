@@ -46,7 +46,7 @@ export function SparkleBurst({ triggerKey, asciiMode = false }: SparkleBurstProp
                   delay: idx * 0.02,
                 }}
                 className={`absolute -left-2 -top-2 select-none text-sm ${
-                  asciiMode ? 'font-mono font-bold text-[#39c5bb]' : p.color
+                  asciiMode ? 'font-mono font-bold text-amber-500 dark:text-amber-200' : p.color
                 }`}
               >
                 {asciiMode ? p.ascii : p.glyph}

@@ -44,7 +44,9 @@ export function GalleryView({ theme, asciiMode, soundEnabled, discoveredIds }: G
   );
 
   const pillClass = asciiMode
-    ? 'bg-[#39c5bb]/25 ring-1 ring-[#39c5bb]/60'
+    ? theme === 'moonlit'
+      ? 'bg-amber-300/20 ring-1 ring-amber-200/50'
+      : 'bg-[#223699]/12 ring-1 ring-[#223699]/40'
     : theme === 'moonlit'
       ? 'bg-amber-200/20 ring-1 ring-amber-200/45'
       : 'bg-amber-100/95 ring-1 ring-amber-500/45';
@@ -165,8 +167,8 @@ export function GalleryView({ theme, asciiMode, soundEnabled, discoveredIds }: G
                 <div
                   className={`my-2 rounded-lg border border-dashed px-2 py-1 ${
                     theme === 'moonlit'
-                      ? 'border-[#39c5bb]/35 bg-indigo-950/50'
-                      : 'border-[#223699]/25 bg-white/80'
+                      ? 'border-amber-200/35 bg-black/25'
+                      : 'border-[#223699]/25 bg-white/85'
                   }`}
                 >
                   <AsciiCardGraphic
@@ -252,7 +254,7 @@ export function GalleryView({ theme, asciiMode, soundEnabled, discoveredIds }: G
                 <div
                   className={`mx-auto my-4 inline-block rounded-2xl border border-dashed px-4 py-2 ${
                     theme === 'moonlit'
-                      ? 'border-[#39c5bb]/40 bg-indigo-950/60'
+                      ? 'border-amber-200/40 bg-black/25'
                       : 'border-[#223699]/25 bg-white/85'
                   }`}
                 >

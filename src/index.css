@@ -204,10 +204,17 @@ body {
 /* Hand-coded ASCII Art Mode */
 .mode-ascii {
   --font-cute: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
+  --font-serif-display: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
+  --font-serif-body: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
+  --font-serif-caps: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
 }
 
 .mode-ascii body {
   font-family: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
+}
+
+.mode-ascii .italic {
+  font-style: normal;
 }
 
 .mode-ascii .oracle-glass,

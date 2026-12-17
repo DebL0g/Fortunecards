@@ -5,82 +5,50 @@
 | (_) |   / / _ \ (__| |__| _|
  \___/|_|_\/_/ \_\___|____|___|
 
-        F O R T U N E   C A R D S
+      W A T E R   F O R T U N E   S H R I N E
  ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 ```
 
 > *let the water tell you something true*
 
-A dreamy, watercolor-themed fortune card web app rebuilt with **React, TypeScript, Tailwind CSS v4, and Framer Motion**. Draw a card, shuffle the deck, pull a 3-card Past/Present/Future spread, collect all 24 cards in your Grimoire, and save your favorite readings to your personal Water Journal.
+**Oracle** is a **personal passion project** — a serene, Buddhist & Zen-inspired watercolor fortune card sanctuary and interactive koi pond built with **React 19, TypeScript, Tailwind CSS v4, Framer Motion, and HTML5 Canvas**.
+
+Draw from **48 cards** paired with **120+ quotes** from ancient Buddhist, Nepalese/Himalayan, Chinese, Japanese, and Korean philosophers (the Buddha, Sun Tzu, Miyamoto Musashi, Lao Tzu, Zhuangzi, Dōgen Zenji, Master Wonhyo, Yi Hwang, Shantideva, Ryōkan, Matsuo Bashō, and more), send ripples across a living procedural koi & lotus pond, ring a Tibetan singing bowl, or flip into **Ultra-High-Res ASCII Art Mode**.
 
 ## Preview
 
-![Oracle Fortune Card Drawn — Sunlit Watercolor](SS.png)
+### Sunlit Watercolor · Lotus & Koi Pond
+![Oracle Sunlit Watercolor Sanctuary](SS.png)
 
-| Sanctuary Landing | Moonlit Pond · 3-Card Spread |
+### Warm Twilight Dusk
+![Oracle Warm Twilight Dusk](screenshots/dusk-pond.png)
+
+### Ultra-High-Resolution ASCII Art Mode (Sunlit & Dusk)
+| Sunlit Cobalt Halftone ASCII | Twilight Temple-Dusk ASCII |
 | :---: | :---: |
-| ![Sanctuary Landing](screenshots/landing.png) | ![Moonlit 3-Card Spread](screenshots/moonlit-spread.png) |
-
-### Deck Grimoire (Collectible Cards)
-
-![Deck Grimoire](screenshots/deck-grimoire.png)
+| ![Oracle ASCII Sunlit Mode](screenshots/ascii-sunlit.png) | ![Oracle ASCII Dusk Mode](screenshots/ascii-dusk.png) |
 
 ## Features
 
-- **Modern Web Architecture**: Built with Vite, React 19, TypeScript, Tailwind CSS v4, Framer Motion, and Lucide icons.
-- **24 Watercolor Oracle Cards**: Each card includes a Roman numeral, symbol, keyword, element, mood, and a cozy *Water's Gentle Advice* whisper.
-- **Interactive 3D Card & Animations**:
-  - Mouse-follow 3D tilt, gold-foil shimmer, and spring-physics 3D flip
-  - Shuffle riffle animation + celebratory sparkle/bubble burst on draw
-  - Ambient floating bubbles and stars layered over the watercolor artwork
-- **Sunlit Watercolor & Moonlit Pond Themes**: Toggle smoothly between warm parchment daylight and cozy starry dusk.
-- **Interactive Modes & Utilities**:
-  - **Intention Whisperer**: Type a question or wish before drawing
-  - **Mood Filter**: Draw from All Currents, Auspicious, Contemplative, Growth, or Whimsical
-  - **Card of the Day**: Deterministic daily fortune seeded by today's date
-  - **3-Card Spread**: Interactive 7-card fan to pick your Past, Present, and Future cards
-  - **Deck Grimoire**: Track your card discovery progress (`X / 24`) and inspect card lore
-  - **Water Journal**: Save, copy/share, and manage your past readings (persisted in `localStorage`)
-  - **Gentle Wind-Chime Audio**: Optional Web Audio API pentatonic chimes on shuffle and card flip
-
-## Project Structure
-
-```
-.
-├── index.html
-├── package.json
-├── vite.config.ts
-├── tsconfig.json
-├── SS.png                        # Main preview screenshot
-├── screenshots/                  # Additional preview screenshots
-├── public/
-│   └── assets/
-│       ├── dream-clouds.jpg
-│       ├── goldfish-girl.jpg
-│       └── favicon.jpg
-└── src/
-    ├── App.tsx
-    ├── main.tsx
-    ├── index.css                 # Tailwind v4 + custom theme & animations
-    ├── types/
-    │   └── oracle.ts             # TypeScript interfaces
-    ├── data/
-    │   └── oracleData.ts         # 24 cards, moods, and fortune pools
-    ├── hooks/
-    │   └── useLocalStorage.ts    # Persistent state hook
-    ├── utils/
-    │   ├── daily.ts              # Seeded daily reading generator
-    │   └── sound.ts              # Web Audio pentatonic chime synth
-    └── components/
-        ├── AmbientBackdrop.tsx   # Watercolor art + floating bubbles/stars
-        ├── Navbar.tsx            # Floating glass nav, badges, sound & theme toggles
-        ├── OracleCardView.tsx    # 3D tilt + flip card component
-        ├── SparkleBurst.tsx      # Draw celebration particle burst
-        ├── SingleDrawView.tsx    # Main draw sanctuary
-        ├── SpreadView.tsx        # 3-Card Past / Present / Future spread
-        ├── GalleryView.tsx       # Collectible Deck Grimoire
-        └── JournalView.tsx       # Saved Water Journal
-```
+- **48 Watercolor Oracle Cards & 120+ Eastern Philosophy Quotes**:
+  - Spanning four currents: *Auspicious*, *Contemplative*, *Tender Growth*, and *Whimsical*.
+  - Curated wisdom from Nepalese/Buddhist, Chinese, Japanese, and Korean thinkers alongside gentle card-specific advice.
+- **Interactive Buddhist Koi & Lotus Pond (`KoiPondCanvas`)**:
+  - Procedurally articulated koi fish swimming on a flow field with floating sacred lotus flowers, lily pads, and drifting petals.
+  - Click anywhere on the water to create ripples that call the koi, or click **`Bell`** to ring a synthesized Tibetan singing bowl.
+- **Ultra-High-Resolution ASCII Art Mode**:
+  - One-click switch (`ASCII` or press `A`) transforms the entire site into a **45,000+ character halftone ASCII canvas**, high-density procedural ASCII card art, swimming ASCII koi (`~><(((º>`), ASCII lotus pads, and 100% pure ASCII UI icons.
+- **Interactive Intention Terminal (`~/oracle/intent.sh`)**:
+  - **Ask the Water (`Enter`)**: Type any question or feeling to draw a thematically matched card.
+  - **Release Worry (`Release`)**: Dissolve a heavy thought into the pond with a singing-bowl chime and golden ripple.
+  - **Slash Commands**: Try `/bell`, `/feed`, `/daily`, `/shuffle`, or `/clear`.
+- **Tactile Physics & Hyprland-Style Tiling Layout (`OracleWM`)**:
+  - Includes **Toggle to Squash**, **Magnetic Buttons**, **Skeleton Handoff**, **Tap Pill Glide**, **Origin-Aware Menus**, **Velocity Tilt** 3D cards, and keyboard shortcuts (`1–4` workspaces, `A` ASCII, `T` Dusk/Sunlit, `M` mute).
+- **4 Workspaces**:
+  - `1:draw` — Single Draw Sanctuary & Card of the Day
+  - `2:spread` — Interactive 7-card fan for **Past · Present · Future** 3-Card Spreads
+  - `3:deck` — Collectible 48-Card Deck Grimoire with discovery progress
+  - `4:log` — Persistent Water Journal (`localStorage`)
 
 ## Running Locally
 
@@ -96,9 +64,8 @@ npm run build
 npm run preview
 ```
 
-## Artwork & Image Credits
+## Passion Project & Artwork Credits
 
-> **Disclaimer:** I do not own any of the illustrations used in this project (`dream-clouds.jpg`, `goldfish-girl.jpg`, `favicon.jpg`). All artwork was created by human artists and found on **Pinterest** and **X (formerly Twitter)**—no AI-generated art is used in this project.
+> **Note:** This is a **non-commercial passion project** built for fun, mindfulness, and creative coding exploration.
 >
-> All rights belong strictly to their respective original artists. This repository is a **non-commercial, personal project** created for fun and learning. If you are the artist (or know who drew any of these pieces) and would like proper credit linked—or would like the artwork removed—please open an issue or reach out and I will update or remove it right away.
-
+> **Artwork Disclaimer:** I do not own any of the background illustrations or favicon artwork used in this project (`dream-clouds.jpg`, `goldfish-girl.jpg`, `favicon.jpg`). All illustrations were created by human artists and found on **Pinterest** and **X (formerly Twitter)** — no AI-generated art is used here. All rights belong strictly to their respective original artists. If you are the creator of any artwork featured here (or know the original artist) and would like proper attribution linked or the image removed, please open an issue or reach out and it will be updated or removed right away.
