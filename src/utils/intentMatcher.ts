@@ -16,32 +16,32 @@ interface ThemeRule {
 const THEME_RULES: ThemeRule[] = [
   {
     keywords: ['tired', 'exhausted', 'sleep', 'nap', 'rest', 'burnout', 'burnt', 'lazy', 'overwhelmed', 'stress', 'stressed', 'anxious', 'anxiety', 'panic'],
-    cardIds: ['sleepy-dragon', 'still-water', 'overfull-cup', 'drifting-cloud', 'fallen-leaf'],
+    cardIds: ['sleepy-dragon', 'still-water', 'overfull-cup', 'drifting-cloud', 'fallen-leaf', 'singing-bowl', 'bodhi-leaf'],
     note: 'The pond senses heaviness in your shoulders — this current invites gentle rest.',
   },
   {
     keywords: ['love', 'crush', 'heart', 'miss', 'friend', 'relationship', 'lonely', 'alone', 'kind', 'family', 'care'],
-    cardIds: ['lotus-root', 'crane', 'drifting-petal', 'empty-bowl', 'still-water'],
+    cardIds: ['lotus-root', 'crane', 'drifting-petal', 'empty-bowl', 'still-water', 'tea-whisk'],
     note: 'The water answers matters of the heart with softness and metta (loving-kindness).',
   },
   {
-    keywords: ['lost', 'confused', 'stuck', 'unsure', 'decision', 'choose', 'choice', 'path', 'direction', 'future', 'career', 'job', 'school', 'exam', 'study'],
-    cardIds: ['lantern', 'shrouded-path', 'tangled-thread', 'ink-moon', 'river-stone'],
-    note: 'When the path feels foggy, the lantern lights only the next steady step.',
+    keywords: ['lost', 'confused', 'stuck', 'unsure', 'decision', 'choose', 'choice', 'path', 'direction', 'future', 'career', 'job', 'school', 'exam', 'study', 'focus', 'discipline', 'fight', 'battle', 'strategy'],
+    cardIds: ['lantern', 'shrouded-path', 'tangled-thread', 'ink-moon', 'river-stone', 'wooden-sword', 'iron-bell', 'bamboo-brush'],
+    note: 'When the path feels foggy, stillness and clarity light the next steady step.',
   },
   {
     keywords: ['luck', 'lucky', 'good', 'hope', 'dream', 'wish', 'happy', 'joy', 'money', 'success', 'win', 'new', 'start', 'begin'],
-    cardIds: ['golden-fish', 'painted-sky', 'hidden-star', 'rising-kite', 'paper-boat'],
+    cardIds: ['golden-fish', 'painted-sky', 'hidden-star', 'rising-kite', 'paper-boat', 'bodhi-leaf', 'mountain-pine', 'clever-magpie'],
     note: 'A bright current rises to meet your wish.',
   },
   {
     keywords: ['sad', 'hurt', 'pain', 'cry', 'broken', 'fail', 'failed', 'mistake', 'regret', 'let go', 'forgive', 'heal', 'healing', 'grief'],
-    cardIds: ['cracked-vessel', 'fallen-leaf', 'lotus-root', 'drifting-petal', 'river-stone'],
+    cardIds: ['cracked-vessel', 'fallen-leaf', 'lotus-root', 'drifting-petal', 'river-stone', 'snow-bridge', 'uncarved-block'],
     note: 'Like kintsugi and the lotus, what aches is already becoming part of your strength.',
   },
   {
-    keywords: ['funny', 'bored', 'snack', 'food', 'eat', 'chaos', 'weird', 'procrastinate', 'coffee', 'tea', 'matcha', 'frog'],
-    cardIds: ['confused-frog', 'runaway-cart', 'lost-sandal', 'bubble-koi', 'overfull-cup'],
+    keywords: ['funny', 'bored', 'snack', 'food', 'eat', 'chaos', 'weird', 'procrastinate', 'coffee', 'tea', 'matcha', 'frog', 'butterfly'],
+    cardIds: ['confused-frog', 'runaway-cart', 'lost-sandal', 'bubble-koi', 'overfull-cup', 'butterfly-dream', 'laughing-monk', 'clever-magpie'],
     note: 'The koi splashed playfully at your question.',
   },
 ];

@@ -351,7 +351,7 @@ export function SingleDrawView({
                   : 'let the water tell you something true'}
               </h1>
               <span className="hidden font-mono text-[10px] opacity-60 sm:inline">
-                {asciiMode ? '\\(|)/ lotus pond' : '🪷 24 cards'}
+                {asciiMode ? `\\(|)/ ${CARDS.length} cards` : `🪷 ${CARDS.length} cards`}
               </span>
             </div>
 
