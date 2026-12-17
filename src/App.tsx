@@ -2,14 +2,16 @@ import { useEffect, useState } from 'react';
 import { AnimatePresence, motion } from 'framer-motion';
 import { AmbientBackdrop } from './components/AmbientBackdrop';
 import { GalleryView } from './components/GalleryView';
+import { IndieShrineBar } from './components/IndieShrineBar';
 import { JournalView } from './components/JournalView';
+import { KoiPondCanvas } from './components/KoiPondCanvas';
 import { Navbar } from './components/Navbar';
 import { SingleDrawView } from './components/SingleDrawView';
 import { SpreadView } from './components/SpreadView';
 import { CARDS } from './data/oracleData';
 import { useLocalStorage } from './hooks/useLocalStorage';
 import type { ActiveTab, ReadingEntry, ThemeMode } from './types/oracle';
-import { playSoftPop } from './utils/sound';
+import { playSoftPop, playSparkleSound } from './utils/sound';
 
 export function App() {
   const [activeTab, setActiveTab] = useState<ActiveTab>('draw');
@@ -18,6 +20,7 @@ export function App() {
   const [soundEnabled, setSoundEnabled] = useLocalStorage<boolean>('oracle-sound', true);
   const [discoveredIds, setDiscoveredIds] = useLocalStorage<string[]>('oracle-discovered', []);
   const [journal, setJournal] = useLocalStorage<ReadingEntry[]>('oracle-journal', []);
+  const [drawCount, setDrawCount] = useLocalStorage<number>('oracle-draw-count', 0);
   const [toast, setToast] = useState<string | null>(null);
 
   useEffect(() => {
@@ -93,7 +96,16 @@ export function App() {
   }, [toast]);
 
   const handleDiscoverCard = (cardId: string) => {
+    setDrawCount((c) => c + 1);
     setDiscoveredIds((prev) => (prev.includes(cardId) ? prev : [...prev, cardId]));
+  };
+
+  const handleFeedKoi = () => {
+    playSparkleSound(soundEnabled);
+    const rx = window.innerWidth * (0.25 + Math.random() * 0.5);
+    const ry = window.innerHeight * (0.25 + Math.random() * 0.5);
+    window.dispatchEvent(new CustomEvent('oracle:ripple', { detail: { x: rx, y: ry } }));
+    setToast(asciiMode ? '[><>] tossed ripples into the pond' : '🫧 Tossed golden ripples for the koi');
   };
 
   const handleSaveEntry = (entry: ReadingEntry) => {
@@ -111,6 +123,7 @@ export function App() {
   return (
     <div className="relative flex min-h-screen flex-col">
       <AmbientBackdrop theme={theme} asciiMode={asciiMode} />
+      <KoiPondCanvas theme={theme} asciiMode={asciiMode} />
 
       <Navbar
         activeTab={activeTab}
@@ -222,6 +235,13 @@ export function App() {
           )}
         </AnimatePresence>
       </main>
+
+      <IndieShrineBar
+        theme={theme}
+        asciiMode={asciiMode}
+        drawCount={drawCount}
+        onFeedKoi={handleFeedKoi}
+      />
 
       {/* Cute floating toast notification */}
       <AnimatePresence>

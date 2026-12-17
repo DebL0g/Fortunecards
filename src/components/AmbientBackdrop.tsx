@@ -1,4 +1,4 @@
-import { memo, useMemo } from 'react';
+import { memo } from 'react';
 import type { ThemeMode } from '../types/oracle';
 import { AsciiBackdrop } from './AsciiBackdrop';
 
@@ -7,26 +7,10 @@ interface AmbientBackdropProps {
   asciiMode: boolean;
 }
 
-const ASCII_GLYPHS = ['*', '+', '.', ':', '~', '*', '+', '.', '~'];
-
 export const AmbientBackdrop = memo(function AmbientBackdrop({
   theme,
   asciiMode,
 }: AmbientBackdropProps) {
-  const bubbles = useMemo(
-    () =>
-      Array.from({ length: 9 }, (_, i) => ({
-        id: i,
-        left: `${(i * 11.2 + 4) % 92}%`,
-        size: 8 + ((i * 5) % 10),
-        dur: `${15 + (i % 5) * 2.5}s`,
-        delay: `${-(i * 2.6)}s`,
-        isStar: i % 3 === 0,
-        glyph: ASCII_GLYPHS[i % ASCII_GLYPHS.length],
-      })),
-    []
-  );
-
   return (
     <div
       className="pointer-events-none fixed inset-0 z-0 overflow-hidden"
@@ -60,56 +44,13 @@ export const AmbientBackdrop = memo(function AmbientBackdrop({
 
           {/* Soft twilight tint for Moonlit mode */}
           {theme === 'moonlit' && (
-            <div className="fixed inset-0 bg-indigo-950/40 transition-opacity duration-500" />
+            <div className="fixed inset-0 bg-indigo-950/45 transition-opacity duration-500" />
           )}
 
           {/* Unifying watercolor vignette */}
           <div className="watercolor-vignette fixed inset-0" />
         </>
       )}
-
-      {/* Lightweight GPU-composited bubbles / ASCII sparkles */}
-      <div className="fixed inset-0">
-        {bubbles.map((b) => (
-          <span
-            key={b.id}
-            className="animate-bubble absolute -bottom-8 flex items-center justify-center"
-            style={
-              {
-                left: b.left,
-                '--dur': b.dur,
-                '--delay': b.delay,
-              } as React.CSSProperties
-            }
-          >
-            {asciiMode ? (
-              <span
-                className={`font-mono text-xs font-bold ${
-                  theme === 'moonlit' ? 'text-[#39c5bb]/75' : 'text-[#223699]/55'
-                }`}
-              >
-                {b.glyph}
-              </span>
-            ) : b.isStar ? (
-              <span
-                className={theme === 'moonlit' ? 'text-amber-200/75' : 'text-amber-500/45'}
-                style={{ fontSize: `${Math.max(10, b.size * 0.85)}px` }}
-              >
-                ✦
-              </span>
-            ) : (
-              <span
-                className={`rounded-full border ${
-                  theme === 'moonlit'
-                    ? 'border-purple-200/30 bg-purple-200/10'
-                    : 'border-amber-600/20 bg-white/45'
-                }`}
-                style={{ width: b.size, height: b.size }}
-              />
-            )}
-          </span>
-        ))}
-      </div>
     </div>
   );
 });

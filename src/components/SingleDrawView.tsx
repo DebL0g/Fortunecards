@@ -105,6 +105,7 @@ export function SingleDrawView({
     setSparkleKey((k) => k + 1);
     playCardFlip(soundEnabled);
     onDiscoverCard(chosen.id);
+    window.dispatchEvent(new CustomEvent('oracle:ripple'));
 
     // Skeleton Handoff: shimmer reading skeleton morphs smoothly into the fortune
     triggerSkeletonHandoff(() => {
@@ -133,6 +134,7 @@ export function SingleDrawView({
     setSparkleKey((k) => k + 1);
     playCardFlip(soundEnabled);
     onDiscoverCard(card.id);
+    window.dispatchEvent(new CustomEvent('oracle:ripple'));
     onToast(`Revealed today's fortune (${dateLabel})`);
 
     triggerSkeletonHandoff(() => {
