@@ -200,7 +200,7 @@ export function Navbar({
             activeTextClass={theme === 'moonlit' ? 'font-bold text-amber-100' : 'font-bold text-amber-950'}
             inactiveTextClass={
               theme === 'moonlit'
-                ? 'font-medium text-purple-200/75 hover:text-purple-100'
+                ? 'font-medium text-amber-200/75 hover:text-amber-100'
                 : 'font-medium text-[#7a5c49] hover:text-[#463125]'
             }
             compact
@@ -262,7 +262,7 @@ export function Navbar({
             checked={theme === 'moonlit'}
             onChange={onToggleTheme}
             label="Dusk"
-            activeColorClass="bg-indigo-500/30 border-purple-300/50"
+            activeColorClass="bg-amber-400/25 border-amber-200/50"
             leftGlyph={asciiMode ? 'c' : <Moon className="h-2.5 w-2.5" />}
             rightGlyph={asciiMode ? '*' : <Sun className="h-2.5 w-2.5" />}
             title="Toggle Moonlit / Sunlit Theme (Shortcut: T)"

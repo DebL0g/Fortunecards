@@ -27,7 +27,7 @@ export function SquashToggle({
   onChange,
   label,
   activeColorClass = 'bg-[#39c5bb]/30 border-[#39c5bb]/70',
-  inactiveColorClass = 'bg-black/5 border-amber-900/15 dark:bg-white/10 dark:border-purple-300/20',
+  inactiveColorClass = 'bg-black/5 border-amber-900/15 dark:bg-white/10 dark:border-amber-200/20',
   leftGlyph,
   rightGlyph,
   title,

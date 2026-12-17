@@ -35,8 +35,27 @@ export const OracleCardView = memo(function OracleCardView({
 
   return (
     <div
-      className={`relative select-none ${dimensions} ${onClick ? 'cursor-pointer' : ''}`}
+      className={`relative select-none rounded-[22px] outline-none focus-visible:ring-2 focus-visible:ring-amber-400/70 focus-visible:ring-offset-2 focus-visible:ring-offset-transparent ${dimensions} ${onClick ? 'cursor-pointer' : ''}`}
       onClick={onClick}
+      role={onClick ? 'button' : undefined}
+      tabIndex={onClick ? 0 : undefined}
+      aria-label={
+        onClick
+          ? flipped && card
+            ? `${card.name} — activate to flip back`
+            : backLabel
+          : undefined
+      }
+      onKeyDown={
+        onClick
+          ? (e) => {
+              if (e.key === 'Enter' || e.key === ' ') {
+                e.preventDefault();
+                onClick();
+              }
+            }
+          : undefined
+      }
     >
       <VelocityTilt disabled={shuffling} maxTilt={16} className="h-full w-full">
         <motion.div
@@ -56,7 +75,7 @@ export const OracleCardView = memo(function OracleCardView({
           <div
             className={`backface-hidden absolute inset-0 flex flex-col items-center justify-center overflow-hidden rounded-[22px] border p-4 shadow-xl ${
               theme === 'moonlit'
-                ? 'border-purple-300/35 bg-gradient-to-br from-[#352b54] via-[#272042] to-[#3f2c4f] shadow-black/50'
+                ? 'border-amber-200/35 bg-gradient-to-br from-[#4a2f38] via-[#33222b] to-[#4d3036] shadow-black/50'
                 : 'border-amber-200/50 bg-gradient-to-br from-[#9e6c4a] via-[#8b5c3e] to-[#a86e54] shadow-amber-950/20'
             }`}
           >
@@ -185,7 +204,7 @@ export const OracleCardView = memo(function OracleCardView({
                       size === 'md' ? 'h-20 w-20 text-4xl' : 'h-14 w-14 text-3xl'
                     } ${
                       theme === 'moonlit'
-                        ? 'border-amber-200/30 bg-indigo-950/60 shadow-purple-900/50'
+                        ? 'border-amber-200/30 bg-[#3a2630]/70 shadow-black/50'
                         : 'border-amber-700/15 bg-gradient-to-br from-white via-amber-50/70 to-orange-50/60 shadow-amber-200/40'
                     }`}
                   >

@@ -1,5 +1,8 @@
 @import "tailwindcss";
 
+/* `dark:` follows the in-app Dusk switch, not the OS colour scheme */
+@custom-variant dark (&:where(.theme-moonlit, .theme-moonlit *));
+
 @theme {
   --font-serif-display: "IM Fell English", Georgia, serif;
   --font-serif-body: "Cormorant Garamond", Georgia, serif;

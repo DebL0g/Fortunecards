@@ -113,7 +113,7 @@ export function GalleryView({ theme, asciiMode, soundEnabled, discoveredIds }: G
             }}
             className={`ml-1 flex cursor-pointer items-center gap-1.5 rounded-full border px-3 py-1 text-[11px] font-semibold transition ${
               theme === 'moonlit'
-                ? 'border-purple-200/20 bg-white/5 text-purple-100 hover:bg-white/15'
+                ? 'border-amber-200/20 bg-white/5 text-amber-100 hover:bg-white/15'
                 : 'border-amber-900/15 bg-white/70 text-[#664938] hover:bg-white'
             }`}
           >
@@ -149,10 +149,10 @@ export function GalleryView({ theme, asciiMode, soundEnabled, discoveredIds }: G
               className={`group relative flex flex-col items-center justify-between rounded-[22px] border p-4 text-center shadow-sm transition-transform duration-200 ${
                 isUnlocked
                   ? theme === 'moonlit'
-                    ? 'cursor-pointer border-purple-300/20 bg-[#252140]/92 hover:-translate-y-1 hover:shadow-lg'
+                    ? 'cursor-pointer border-amber-200/20 bg-[#33232b]/92 hover:-translate-y-1 hover:shadow-lg'
                     : 'cursor-pointer border-amber-900/15 bg-[#fffbf5]/92 hover:-translate-y-1 hover:shadow-lg'
                   : theme === 'moonlit'
-                    ? 'cursor-default border-purple-300/15 bg-[#1e1b33]/75 opacity-65'
+                    ? 'cursor-default border-amber-200/15 bg-[#281c22]/75 opacity-65'
                     : 'cursor-default border-amber-900/10 bg-[#fffaf3]/75 opacity-65'
               }`}
             >
@@ -184,7 +184,7 @@ export function GalleryView({ theme, asciiMode, soundEnabled, discoveredIds }: G
                   className={`my-3 flex h-14 w-14 items-center justify-center rounded-full border text-3xl ${
                     isUnlocked
                       ? theme === 'moonlit'
-                        ? 'border-amber-200/30 bg-indigo-950/60'
+                        ? 'border-amber-200/30 bg-[#3a2630]/70'
                         : 'border-amber-800/15 bg-amber-50/90'
                       : 'border-dashed border-amber-500/30 bg-amber-500/5 text-base opacity-60'
                   }`}
@@ -267,7 +267,7 @@ export function GalleryView({ theme, asciiMode, soundEnabled, discoveredIds }: G
                   />
                 </div>
               ) : (
-                <div className="mx-auto my-4 flex h-20 w-20 items-center justify-center rounded-full border border-amber-500/25 bg-amber-50/70 text-5xl shadow-inner dark:bg-indigo-950/60">
+                <div className="mx-auto my-4 flex h-20 w-20 items-center justify-center rounded-full border border-amber-500/25 bg-amber-50/70 text-5xl shadow-inner dark:bg-[#3a2630]/70">
                   {selectedCard.symbol}
                 </div>
               )}

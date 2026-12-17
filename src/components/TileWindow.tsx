@@ -33,7 +33,7 @@ export function TileWindow({
       <div
         className={`flex items-center justify-between border-b px-4 py-2 text-[10px] font-semibold tracking-wider ${
           theme === 'moonlit'
-            ? 'border-purple-300/15 bg-white/[0.03] text-purple-200/75'
+            ? 'border-amber-200/15 bg-white/[0.03] text-amber-200/75'
             : 'border-amber-900/10 bg-amber-900/[0.03] text-[#7a5c49]'
         }`}
       >

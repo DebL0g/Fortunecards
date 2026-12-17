@@ -12,6 +12,18 @@ import { CARDS } from './data/oracleData';
 import { useLocalStorage } from './hooks/useLocalStorage';
 import type { ActiveTab, ReadingEntry, ThemeMode } from './types/oracle';
 import { playSoftPop, playSparkleSound, playTempleBell } from './utils/sound';
+import { getTodayKey } from './utils/daily';
+
+interface DailyStreak {
+  last: string | null;
+  streak: number;
+}
+
+function dayKeyOffset(key: string, days: number): string {
+  const [y, m, d] = key.split('-').map(Number);
+  const dt = new Date(y, m - 1, d + days);
+  return `${dt.getFullYear()}-${String(dt.getMonth() + 1).padStart(2, '0')}-${String(dt.getDate()).padStart(2, '0')}`;
+}
 
 export function App() {
   const [activeTab, setActiveTab] = useState<ActiveTab>('draw');
@@ -21,7 +33,13 @@ export function App() {
   const [discoveredIds, setDiscoveredIds] = useLocalStorage<string[]>('oracle-discovered', []);
   const [journal, setJournal] = useLocalStorage<ReadingEntry[]>('oracle-journal', []);
   const [drawCount, setDrawCount] = useLocalStorage<number>('oracle-draw-count', 0);
+  const [daily, setDaily] = useLocalStorage<DailyStreak>('oracle-daily-streak', { last: null, streak: 0 });
   const [toast, setToast] = useState<string | null>(null);
+
+  // A streak only counts while it's unbroken: if yesterday was missed, show nothing
+  const today = getTodayKey();
+  const liveStreak =
+    daily.last === today || daily.last === dayKeyOffset(today, -1) ? daily.streak : 0;
 
   useEffect(() => {
     const root = document.documentElement;
@@ -95,9 +113,29 @@ export function App() {
     return () => clearTimeout(t);
   }, [toast]);
 
-  const handleDiscoverCard = (cardId: string) => {
-    setDrawCount((c) => c + 1);
+  const handleDiscoverCard = (cardId: string, opts?: { daily?: boolean; shared?: boolean }) => {
     setDiscoveredIds((prev) => (prev.includes(cardId) ? prev : [...prev, cardId]));
+    if (opts?.shared) return; // opening a shared link isn't one of your own draws
+
+    if (!opts?.daily) {
+      setDrawCount((c) => c + 1);
+      return;
+    }
+
+    // The Card of the Day counts once per day, and extends the visit streak
+    const key = getTodayKey();
+    if (daily.last === key) {
+      showToast(`Today's card is already drawn · ${daily.streak} day streak`);
+      return;
+    }
+    const streak = daily.last === dayKeyOffset(key, -1) ? daily.streak + 1 : 1;
+    setDaily({ last: key, streak });
+    setDrawCount((c) => c + 1);
+    showToast(
+      streak > 1
+        ? `Card of the Day · ${streak} days at the pond in a row`
+        : 'Card of the Day revealed · come back tomorrow'
+    );
   };
 
   const handleFeedKoi = () => {
@@ -250,6 +288,7 @@ export function App() {
         theme={theme}
         asciiMode={asciiMode}
         drawCount={drawCount}
+        dailyStreak={liveStreak}
         onFeedKoi={handleFeedKoi}
         onRingBell={handleRingBell}
       />

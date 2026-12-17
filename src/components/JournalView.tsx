@@ -140,7 +140,7 @@ export function JournalView({
                 <div>
                   <div className="mb-3 flex items-start justify-between gap-2">
                     <div className="flex items-center gap-2.5">
-                      <span className="flex h-10 w-10 items-center justify-center rounded-full border border-amber-500/20 bg-amber-50/75 text-xl dark:bg-indigo-950/60">
+                      <span className="flex h-10 w-10 items-center justify-center rounded-full border border-amber-500/20 bg-amber-50/75 text-xl dark:bg-[#3a2630]/70">
                         {asciiMode ? (
                           <span className="font-mono text-xs font-bold">[{entry.card.numeral}]</span>
                         ) : (

@@ -153,6 +153,12 @@ export const AsciiBackdrop = memo(function AsciiBackdrop({ theme }: AsciiBackdro
           return;
         }
       }
+      // Wait for JetBrains Mono so the halftone grid isn't drawn in a fallback font
+      try {
+        await document.fonts.load('600 6px "JetBrains Mono"');
+      } catch {
+        // fall through with whatever font is available
+      }
       render();
     };
 

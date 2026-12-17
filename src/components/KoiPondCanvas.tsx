@@ -141,6 +141,8 @@ export const KoiPondCanvas = memo(function KoiPondCanvas({
 
     let target: { x: number; y: number; until: number } | null = null;
     let lastTrailTime = 0;
+    let lastFrame = 0;
+    const motionQuery = window.matchMedia('(prefers-reduced-motion: reduce)');
 
     const spawnRipple = (x: number, y: number, golden = false) => {
       if (ripples.length > 14) ripples.shift();
@@ -160,6 +162,7 @@ export const KoiPondCanvas = memo(function KoiPondCanvas({
     };
 
     const onPointerMove = (e: PointerEvent) => {
+      if (motionQuery.matches) return;
       const now = performance.now();
       if (now - lastTrailTime > 260) {
         lastTrailTime = now;
@@ -344,22 +347,50 @@ export const KoiPondCanvas = memo(function KoiPondCanvas({
       ctx.fill();
     };
 
+    // ASCII koi: shaded glyphs laid along the IK spine so the body bends as it swims
+    const KOI_BODY = ['@', '@', '#', '%', '*', '+', '=', ':', '~'];
     const drawKoiAscii = (k: Koi, isDusk: boolean) => {
-      ctx.save();
-      ctx.translate(k.x, k.y);
-      ctx.rotate(k.angle);
       ctx.font = '700 11px "JetBrains Mono", ui-monospace, monospace';
       ctx.textAlign = 'center';
       ctx.textBaseline = 'middle';
-      const tail = Math.sin(k.phase) > 0 ? '~' : '-';
-      ctx.fillStyle = isDusk ? 'rgba(246, 198, 138, 0.78)' : 'rgba(34, 54, 153, 0.64)';
-      ctx.fillText(`${tail}><(((º>`, 0, 0);
-      ctx.restore();
+      const body = isDusk ? 'rgba(246, 198, 138, 0.82)' : 'rgba(34, 54, 153, 0.68)';
+      const accent = isDusk ? 'rgba(240, 160, 150, 0.85)' : 'rgba(196, 84, 60, 0.7)';
+
+      // pectoral fins flick out to either side of the shoulders
+      const flick = Math.sin(k.phase * 1.4) > 0;
+      const fx = Math.cos(k.angle + Math.PI / 2) * k.size * 1.1;
+      const fy = Math.sin(k.angle + Math.PI / 2) * k.size * 1.1;
+      ctx.fillStyle = body;
+      ctx.fillText(flick ? '/' : '-', k.spineX[2] + fx, k.spineY[2] + fy);
+      ctx.fillText(flick ? '\\' : '-', k.spineX[2] - fx, k.spineY[2] - fy);
+
+      for (let i = SEGMENTS - 1; i >= 0; i--) {
+        ctx.fillStyle = k.hue === 'calico' && (i === 2 || i === 4) ? accent : body;
+        ctx.fillText(KOI_BODY[i], k.spineX[i], k.spineY[i]);
+      }
+
+      // eye + forked tail
+      ctx.fillStyle = accent;
+      ctx.fillText('o', k.spineX[0] + Math.cos(k.angle) * 5, k.spineY[0] + Math.sin(k.angle) * 5);
+      const tx = k.spineX[SEGMENTS - 1];
+      const ty = k.spineY[SEGMENTS - 1];
+      const td = Math.atan2(ty - k.spineY[SEGMENTS - 2], tx - k.spineX[SEGMENTS - 2]);
+      ctx.fillStyle = body;
+      ctx.fillText('<', tx + Math.cos(td + 0.5) * 7, ty + Math.sin(td + 0.5) * 7);
+      ctx.fillText('<', tx + Math.cos(td - 0.5) * 7, ty + Math.sin(td - 0.5) * 7);
     };
 
     const tick = (now: number) => {
       rafId = window.requestAnimationFrame(tick);
-      if (document.hidden) return;
+      if (document.hidden) {
+        lastFrame = 0;
+        return;
+      }
+
+      // Normalise motion to a 60fps step so 120/144Hz screens don't swim faster
+      const rawStep = lastFrame ? (now - lastFrame) / 16.667 : 1;
+      lastFrame = now;
+      const step = Math.min(3, rawStep) * (motionQuery.matches ? 0.3 : 1);
 
       ctx.clearRect(0, 0, width, height);
 
@@ -376,8 +407,8 @@ export const KoiPondCanvas = memo(function KoiPondCanvas({
       // 2. Update & draw ripples
       for (let i = ripples.length - 1; i >= 0; i--) {
         const rp = ripples[i];
-        rp.r += rp.golden ? 1.5 : 1.08;
-        rp.alpha *= 0.972;
+        rp.r += (rp.golden ? 1.5 : 1.08) * step;
+        rp.alpha *= Math.pow(0.972, step);
 
         if (rp.r >= rp.maxR || rp.alpha < 0.02) {
           ripples.splice(i, 1);
@@ -424,11 +455,11 @@ export const KoiPondCanvas = memo(function KoiPondCanvas({
 
       for (let idx = 0; idx < koiList.length; idx++) {
         const k = koiList[idx];
-        k.phase += 0.085 * k.speed;
+        k.phase += 0.085 * k.speed * step;
 
         const fieldAngle =
           Math.sin(k.x * 0.0028 + now * 0.00025) * Math.cos(k.y * 0.0028) * Math.PI;
-        let desiredAngle = k.angle + Math.sin(fieldAngle - k.angle) * 0.025;
+        let desiredAngle = k.angle + Math.sin(fieldAngle - k.angle) * 0.025 * step;
 
         if (activeTarget) {
           const dx = activeTarget.x - k.x;
@@ -439,15 +470,15 @@ export const KoiPondCanvas = memo(function KoiPondCanvas({
             let diff = toTarget - desiredAngle;
             while (diff > Math.PI) diff -= Math.PI * 2;
             while (diff < -Math.PI) diff += Math.PI * 2;
-            desiredAngle += diff * 0.035;
+            desiredAngle += diff * 0.035 * step;
           }
         }
 
         k.angle = desiredAngle + Math.sin(k.phase) * 0.022;
         k.vx = Math.cos(k.angle) * k.speed;
         k.vy = Math.sin(k.angle) * k.speed;
-        k.x += k.vx;
-        k.y += k.vy;
+        k.x += k.vx * step;
+        k.y += k.vy * step;
 
         const pad = 60;
         if (k.x < -pad) k.x = width + pad;
@@ -476,9 +507,9 @@ export const KoiPondCanvas = memo(function KoiPondCanvas({
       // 4. Gently drifting lotus petals (or ASCII blossoms)
       for (let i = 0; i < petals.length; i++) {
         const p = petals[i];
-        p.x += p.vx + Math.sin(tSec * 0.8 + i) * 0.12;
-        p.y += p.vy;
-        p.rot += p.vrot;
+        p.x += (p.vx + Math.sin(tSec * 0.8 + i) * 0.12) * step;
+        p.y += p.vy * step;
+        p.rot += p.vrot * step;
 
         if (p.x > width + 20) p.x = -20;
         if (p.y > height + 20) {

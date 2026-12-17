@@ -1,4 +1,4 @@
-import { useRef, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { motion } from 'framer-motion';
 import {
   Bookmark,
@@ -38,9 +38,26 @@ interface SingleDrawViewProps {
   theme: ThemeMode;
   asciiMode: boolean;
   soundEnabled: boolean;
-  onDiscoverCard: (cardId: string) => void;
+  onDiscoverCard: (cardId: string, opts?: { daily?: boolean; shared?: boolean }) => void;
   onSaveEntry: (entry: ReadingEntry) => void;
   onToast: (message: string) => void;
+}
+
+// Shared readings live in the URL hash: #card=<id>&q=<quote index within the card's mood>
+function readingFromHash(): { card: OracleCard; fortune: Fortune } | null {
+  const params = new URLSearchParams(window.location.hash.slice(1));
+  const card = CARDS.find((c) => c.id === params.get('card'));
+  if (!card) return null;
+  const pool = FORTUNES[card.mood];
+  const idx = Number(params.get('q'));
+  const fortune = Number.isInteger(idx) && pool[idx] ? pool[idx] : pool[0];
+  return { card, fortune };
+}
+
+function shareLinkFor(card: OracleCard, fortune: Fortune): string {
+  const idx = FORTUNES[card.mood].findIndex((f) => f.text === fortune.text);
+  const q = idx >= 0 ? `&q=${idx}` : '';
+  return `${window.location.origin}${window.location.pathname}#card=${card.id}${q}`;
 }
 
 const INTENTION_PROMPTS = [
@@ -65,6 +82,8 @@ export function SingleDrawView({
   const [currentCard, setCurrentCard] = useState<OracleCard | null>(null);
   const [currentFortune, setCurrentFortune] = useState<Fortune | null>(null);
   const [resonanceNote, setResonanceNote] = useState<string | null>(null);
+  // The question as it was asked — frozen at draw time so later typing doesn't rewrite the reading
+  const [askedQuestion, setAskedQuestion] = useState<string | null>(null);
   const [releasedWorry, setReleasedWorry] = useState<string | null>(null);
   const [isDaily, setIsDaily] = useState(false);
   const [dailyDateLabel, setDailyDateLabel] = useState('');
@@ -75,6 +94,19 @@ export function SingleDrawView({
   const [savedCurrent, setSavedCurrent] = useState(false);
   const [copied, setCopied] = useState(false);
   const handoffTimer = useRef<number | undefined>(undefined);
+  const redrawTimer = useRef<number | undefined>(undefined);
+
+  // Open a reading someone shared with you
+  useEffect(() => {
+    const shared = readingFromHash();
+    if (!shared) return;
+    setCurrentCard(shared.card);
+    setCurrentFortune(shared.fortune);
+    setResonanceNote('A reading someone shared with you from the pond.');
+    setFlipped(true);
+    onDiscoverCard(shared.card.id, { shared: true });
+    history.replaceState(null, '', window.location.pathname + window.location.search);
+  }, []);
 
   const triggerSkeletonHandoff = (onComplete: () => void) => {
     window.clearTimeout(handoffTimer.current);
@@ -120,6 +152,8 @@ export function SingleDrawView({
     }
 
     setCurrentCard(chosen);
+    setCurrentFortune(null);
+    setAskedQuestion(query || null);
     setResonanceNote(note);
     setIsDaily(false);
     setSavedCurrent(false);
@@ -204,6 +238,8 @@ export function SingleDrawView({
     if (shuffling) return;
     const { card, fortune, dateLabel } = getDailyReading();
     setCurrentCard(card);
+    setCurrentFortune(null);
+    setAskedQuestion(null);
     setResonanceNote('Today’s steady current, shared by everyone who visits the pond today.');
     setIsDaily(true);
     setDailyDateLabel(dateLabel);
@@ -212,9 +248,8 @@ export function SingleDrawView({
     setFlipped(true);
     setSparkleKey((k) => k + 1);
     playCardFlip(soundEnabled);
-    onDiscoverCard(card.id);
+    onDiscoverCard(card.id, { daily: true });
     window.dispatchEvent(new CustomEvent('oracle:ripple'));
-    onToast(`Revealed today's fortune (${dateLabel})`);
 
     triggerSkeletonHandoff(() => {
       setCurrentFortune(fortune);
@@ -223,6 +258,7 @@ export function SingleDrawView({
 
   const handleReset = () => {
     window.clearTimeout(handoffTimer.current);
+    window.clearTimeout(redrawTimer.current);
     playSoftPop(soundEnabled);
     setFlipped(false);
     setReadingLoading(false);
@@ -230,12 +266,18 @@ export function SingleDrawView({
     setCopied(false);
   };
 
+  // Flip the card face-down, then draw a fresh one once the flip settles
+  const handleDrawAgain = () => {
+    handleReset();
+    redrawTimer.current = window.setTimeout(() => performDraw(), 420);
+  };
+
   const handleSave = () => {
-    if (!currentCard || !currentFortune || savedCurrent) return;
+    if (!currentCard || !currentFortune || savedCurrent || readingLoading) return;
     const entry: ReadingEntry = {
       id: `${Date.now()}-${Math.random().toString(36).slice(2, 7)}`,
       timestamp: Date.now(),
-      intention: intention.trim() || undefined,
+      intention: askedQuestion ?? undefined,
       isDaily,
       card: currentCard,
       fortune: currentFortune,
@@ -247,13 +289,13 @@ export function SingleDrawView({
   };
 
   const handleCopy = async () => {
-    if (!currentCard || !currentFortune) return;
-    const text = `✦ ${currentCard.name} (${currentCard.word})\n"${currentFortune.text}" — ${currentFortune.author}\nWater's Whisper: ${currentCard.whisper}`;
+    if (!currentCard || !currentFortune || readingLoading) return;
+    const text = `✦ ${currentCard.name} (${currentCard.word})\n"${currentFortune.text}" — ${currentFortune.author}\nWater's Whisper: ${currentCard.whisper}\n\n${shareLinkFor(currentCard, currentFortune)}`;
     try {
       await navigator.clipboard.writeText(text);
       setCopied(true);
       playSoftPop(soundEnabled);
-      onToast('Copied fortune to clipboard');
+      onToast('Copied your fortune + a link to this reading');
       window.setTimeout(() => setCopied(false), 2000);
     } catch {
       onToast('Could not copy automatically');
@@ -495,7 +537,7 @@ export function SingleDrawView({
                       color: 'var(--text-secondary)',
                     }}
                   >
-                    Sweep across the deck on the right to feel velocity-tilt, then draw when ready.
+                    Sweep across the deck to feel it tilt, then touch it when you&apos;re ready to draw.
                   </p>
 
                   <div className="flex flex-wrap items-center justify-center gap-2 font-mono text-[10px] opacity-65">
@@ -544,9 +586,9 @@ export function SingleDrawView({
                     {currentCard.numeral} · {currentCard.name}
                   </p>
 
-                  {intention.trim() && (
+                  {askedQuestion && (
                     <p className="mx-auto mb-2 inline-block rounded-full bg-amber-500/10 px-3 py-1 text-xs italic opacity-85">
-                      “{intention.trim()}”
+                      “{askedQuestion}”
                     </p>
                   )}
 
@@ -579,7 +621,7 @@ export function SingleDrawView({
                   <div
                     className={`mb-5 rounded-2xl border px-4 py-3 text-left text-xs leading-relaxed sm:text-[13px] ${
                       theme === 'moonlit'
-                        ? 'border-purple-300/20 bg-purple-950/35 text-purple-100'
+                        ? 'border-amber-200/15 bg-[#3a2630]/60 text-amber-50'
                         : 'border-amber-800/10 bg-amber-50/75 text-[#614635]'
                     }`}
                   >
@@ -619,7 +661,7 @@ export function SingleDrawView({
                       onClick={handleCopy}
                       className={`cursor-pointer rounded-full border px-4 py-2 text-xs font-semibold transition-colors ${
                         theme === 'moonlit'
-                          ? 'border-purple-200/25 bg-white/10 text-purple-100 hover:bg-white/15'
+                          ? 'border-amber-200/25 bg-white/10 text-amber-100 hover:bg-white/15'
                           : 'border-amber-800/20 bg-white/75 text-[#5c3e2c] hover:bg-white'
                       }`}
                     >
@@ -634,7 +676,7 @@ export function SingleDrawView({
                     </MagneticButton>
 
                     <MagneticButton
-                      onClick={handleReset}
+                      onClick={handleDrawAgain}
                       className="cursor-pointer rounded-full bg-gradient-to-r from-[#b57452] to-[#cc8460] px-4 py-2 text-xs font-semibold text-amber-50 shadow-md shadow-amber-900/15 hover:brightness-105"
                     >
                       {asciiMode ? <span className="font-mono">[&lt;]</span> : <RefreshCw className="h-3.5 w-3.5" />}
@@ -668,7 +710,7 @@ export function SingleDrawView({
               transition={{ duration: 0.6 }}
               className={`pointer-events-none absolute inset-0 rounded-[22px] border opacity-30 ${
                 theme === 'moonlit'
-                  ? 'border-purple-300/30 bg-[#2c2447]'
+                  ? 'border-amber-200/25 bg-[#3a2630]'
                   : 'border-amber-200/40 bg-[#966544]'
               }`}
             />
@@ -681,7 +723,7 @@ export function SingleDrawView({
               transition={{ duration: 0.6 }}
               className={`pointer-events-none absolute inset-0 rounded-[22px] border opacity-55 ${
                 theme === 'moonlit'
-                  ? 'border-purple-300/35 bg-[#312850]'
+                  ? 'border-amber-200/30 bg-[#46303a]'
                   : 'border-amber-200/45 bg-[#9a6948]'
               }`}
             />
@@ -719,7 +761,7 @@ export function SingleDrawView({
               title="Shuffle the deck"
               className={`cursor-pointer rounded-full border px-3.5 py-2.5 text-xs font-semibold transition-colors disabled:opacity-50 ${
                 theme === 'moonlit'
-                  ? 'border-purple-300/25 bg-white/10 text-purple-100 hover:bg-white/15'
+                  ? 'border-amber-200/25 bg-white/10 text-amber-100 hover:bg-white/15'
                   : 'border-amber-900/20 bg-white/75 text-[#644432] hover:bg-white'
               }`}
             >
@@ -755,7 +797,7 @@ export function SingleDrawView({
                 <span
                   className={`flex h-9 w-9 items-center justify-center rounded-full border transition hover:scale-105 ${
                     theme === 'moonlit'
-                      ? 'border-purple-300/25 bg-white/10 text-purple-100'
+                      ? 'border-amber-200/25 bg-white/10 text-amber-100'
                       : 'border-amber-900/20 bg-white/75 text-[#644432]'
                   }`}
                   title="Deck Rituals Menu"

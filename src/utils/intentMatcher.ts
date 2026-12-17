@@ -15,7 +15,7 @@ interface ThemeRule {
 
 const THEME_RULES: ThemeRule[] = [
   {
-    keywords: ['tired', 'exhausted', 'sleep', 'nap', 'rest', 'burnout', 'burnt', 'lazy', 'overwhelmed', 'stress', 'stressed', 'anxious', 'anxiety', 'panic'],
+    keywords: ['tired', 'exhausted', 'sleep', 'nap', 'rest', 'burnout', 'burnt', 'lazy', 'overwhelmed', 'stress', 'stressed', 'anxious', 'anxiety', 'panic', 'worry', 'worried', 'scared', 'afraid', 'nervous', 'fear'],
     cardIds: ['sleepy-dragon', 'still-water', 'overfull-cup', 'drifting-cloud', 'fallen-leaf', 'singing-bowl', 'bodhi-leaf', 'cold-mountain', 'temple-cat'],
     note: 'The pond senses heaviness in your shoulders — this current invites gentle rest.',
   },
@@ -46,6 +46,21 @@ const THEME_RULES: ThemeRule[] = [
   },
 ];
 
+// Whole-word match (plus common endings) so "career" doesn't hit "care",
+// "interested" doesn't hit "rest", and "great" doesn't hit "eat".
+const escapeRe = (w: string) => w.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+const RULE_PATTERNS = THEME_RULES.map(
+  (rule) =>
+    new RegExp(
+      `\\b(?:${rule.keywords.map(escapeRe).join('|')})(?:s|es|ed|d|ing|ful|y|ly)?\\b`,
+      'i'
+    )
+);
+
+export function keywordRuleIndex(text: string): number {
+  return RULE_PATTERNS.findIndex((re) => re.test(text));
+}
+
 export function matchIntentionToReading(
   rawText: string,
   moodFilter: Mood | 'all'
@@ -53,15 +68,15 @@ export function matchIntentionToReading(
   const text = rawText.trim().toLowerCase();
   const eligible = moodFilter === 'all' ? CARDS : CARDS.filter((c) => c.mood === moodFilter);
 
-  for (const rule of THEME_RULES) {
-    if (rule.keywords.some((kw) => text.includes(kw))) {
-      const matchingCards = eligible.filter((c) => rule.cardIds.includes(c.id));
-      const pool = matchingCards.length > 0 ? matchingCards : eligible;
-      const card = pool[Math.floor(Math.random() * pool.length)];
-      const fPool = FORTUNES[card.mood];
-      const fortune = fPool[Math.floor(Math.random() * fPool.length)];
-      return { card, fortune, resonanceNote: rule.note };
-    }
+  const ruleIdx = keywordRuleIndex(text);
+  if (ruleIdx !== -1) {
+    const rule = THEME_RULES[ruleIdx];
+    const matchingCards = eligible.filter((c) => rule.cardIds.includes(c.id));
+    const pool = matchingCards.length > 0 ? matchingCards : eligible;
+    const card = pool[Math.floor(Math.random() * pool.length)];
+    const fPool = FORTUNES[card.mood];
+    const fortune = fPool[Math.floor(Math.random() * fPool.length)];
+    return { card, fortune, resonanceNote: rule.note };
   }
 
   // Open-ended question: pick a fresh card from the active current

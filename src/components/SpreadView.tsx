@@ -43,6 +43,7 @@ export function SpreadView({
   const [fanCards, setFanCards] = useState<OracleCard[]>(() => pickShuffledSample(7));
   const [selectedIds, setSelectedIds] = useState<string[]>([]);
   const [slots, setSlots] = useState<SpreadSlot[] | null>(null);
+  const [savedPositions, setSavedPositions] = useState<SpreadSlot['position'][]>([]);
 
   const buildSpread = (chosen: OracleCard[]) => {
     const built: SpreadSlot[] = POSITIONS.map((pos, idx) => {
@@ -58,6 +59,7 @@ export function SpreadView({
       };
     });
     setSlots(built);
+    setSavedPositions([]);
   };
 
   const handlePickFromFan = (card: OracleCard) => {
@@ -95,7 +97,7 @@ export function SpreadView({
   const handleRevealAll = () => {
     if (!slots) return;
     playCardFlip(soundEnabled);
-    slots.forEach((s) => onDiscoverCard(s.card.id));
+    slots.filter((s) => !s.revealed).forEach((s) => onDiscoverCard(s.card.id));
     setSlots((prev) => (prev ? prev.map((s) => ({ ...s, revealed: true })) : prev));
   };
 
@@ -104,11 +106,14 @@ export function SpreadView({
     setFanCards(pickShuffledSample(7));
     setSelectedIds([]);
     setSlots(null);
+    setSavedPositions([]);
   };
 
   const allRevealed = Boolean(slots && slots.every((s) => s.revealed));
 
   const saveSpreadCard = (slot: SpreadSlot) => {
+    if (savedPositions.includes(slot.position)) return;
+    setSavedPositions((prev) => [...prev, slot.position]);
     onSaveEntry({
       id: `${Date.now()}-${slot.position}`,
       timestamp: Date.now(),
@@ -179,7 +184,7 @@ export function SpreadView({
                     transition={{ type: 'spring', stiffness: 280, damping: 22 }}
                     className={`relative -mx-3 flex h-44 w-28 cursor-pointer flex-col items-center justify-between rounded-[18px] border p-3 shadow-xl sm:-mx-4 sm:h-52 sm:w-32 ${
                       theme === 'moonlit'
-                        ? 'border-purple-300/35 bg-gradient-to-br from-[#352b54] to-[#241d3d] text-amber-100'
+                        ? 'border-amber-200/35 bg-gradient-to-br from-[#4a2f38] to-[#2e1f27] text-amber-100'
                         : 'border-amber-200/50 bg-gradient-to-br from-[#9f6e4c] to-[#87583b] text-amber-100'
                     } ${isPicked ? 'ring-2 ring-amber-300' : ''}`}
                     style={{ zIndex: isPicked ? 25 : i + 1 }}
@@ -274,10 +279,11 @@ export function SpreadView({
                         </p>
                         <button
                           onClick={() => saveSpreadCard(slot)}
-                          className="mt-1 inline-flex cursor-pointer items-center gap-1 rounded-full border border-amber-500/25 px-3 py-1 text-[11px] font-semibold opacity-80 transition hover:opacity-100"
+                          disabled={savedPositions.includes(slot.position)}
+                          className="mt-1 inline-flex cursor-pointer items-center gap-1 rounded-full border border-amber-500/25 px-3 py-1 text-[11px] font-semibold opacity-80 transition hover:opacity-100 disabled:cursor-default disabled:opacity-50"
                         >
-                          {asciiMode ? <span className="font-mono">[^]</span> : <Bookmark className="h-3 w-3" />}
-                          <span>Save</span>
+                          {asciiMode ? <span className="font-mono">{savedPositions.includes(slot.position) ? '[v]' : '[^]'}</span> : <Bookmark className="h-3 w-3" />}
+                          <span>{savedPositions.includes(slot.position) ? 'Saved' : 'Save'}</span>
                         </button>
                       </motion.div>
                     )}
@@ -303,7 +309,7 @@ export function SpreadView({
                 onClick={handleReset}
                 className={`cursor-pointer rounded-full border px-5 py-2 text-xs font-semibold ${
                   theme === 'moonlit'
-                    ? 'border-purple-200/25 bg-white/10 text-purple-100'
+                    ? 'border-amber-200/25 bg-white/10 text-amber-100'
                     : 'border-amber-900/20 bg-white/80 text-[#5c3e2c]'
                 }`}
               >

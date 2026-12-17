@@ -6,6 +6,7 @@ interface IndieShrineBarProps {
   theme: ThemeMode;
   asciiMode: boolean;
   drawCount: number;
+  dailyStreak: number;
   onFeedKoi: () => void;
   onRingBell: () => void;
 }
@@ -21,6 +22,7 @@ export const IndieShrineBar = memo(function IndieShrineBar({
   theme,
   asciiMode,
   drawCount,
+  dailyStreak,
   onFeedKoi,
   onRingBell,
 }: IndieShrineBarProps) {
@@ -74,6 +76,19 @@ export const IndieShrineBar = memo(function IndieShrineBar({
           >
             DRAWS:{paddedDraws}
           </span>
+
+          {dailyStreak > 0 && (
+            <span
+              title="Days in a row you've drawn the Card of the Day"
+              className={`rounded-md border px-2 py-0.5 font-mono text-[10px] font-bold tracking-widest ${
+                theme === 'moonlit'
+                  ? 'border-rose-200/35 bg-black/35 text-rose-200'
+                  : 'border-rose-900/25 bg-[#4a2a2a] text-rose-100'
+              }`}
+            >
+              {asciiMode ? `STREAK:${dailyStreak}d` : `🪷 ${dailyStreak}d`}
+            </span>
+          )}
 
           <MagneticButton
             onClick={onRingBell}
